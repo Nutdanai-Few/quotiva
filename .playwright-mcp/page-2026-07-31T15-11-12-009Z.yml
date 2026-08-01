@@ -1,0 +1,114 @@
+- generic [ref=e2]:
+  - generic [ref=e16]:
+    - banner [ref=e17]:
+      - generic [ref=e18]:
+        - generic [ref=e19]:
+          - generic [ref=e20]: Q
+          - text: Quotiva
+        - navigation [ref=e21]:
+          - link "📊 แดชบอร์ด" [ref=e22] [cursor=pointer]:
+            - /url: "#/"
+            - generic [ref=e23]: 📊
+            - generic [ref=e24]: แดชบอร์ด
+          - link "📄 ใบเสนอราคา" [ref=e25] [cursor=pointer]:
+            - /url: "#/quotations"
+            - generic [ref=e26]: 📄
+            - generic [ref=e27]: ใบเสนอราคา
+          - link "💰 สรุปยอดขาย" [ref=e28] [cursor=pointer]:
+            - /url: "#/reports"
+            - generic [ref=e29]: 💰
+            - generic [ref=e30]: สรุปยอดขาย
+          - button "🗂️ ข้อมูลหลัก ▾" [ref=e32] [cursor=pointer]:
+            - generic [ref=e33]: 🗂️
+            - generic [ref=e34]: ข้อมูลหลัก
+            - generic [ref=e35]: ▾
+        - 'generic "ไฟล์ข้อมูล: (เก็บในเบราว์เซอร์)" [ref=e36]': บันทึกแล้ว
+        - button "สลับโหมดสว่าง/มืด" [ref=e38] [cursor=pointer]: ☾
+        - button "สำรองข้อมูล" [ref=e39] [cursor=pointer]: ⬇
+        - button "นำเข้าข้อมูล" [ref=e40] [cursor=pointer]: ⬆
+    - main [ref=e41]:
+      - generic [ref=e219]:
+        - generic [ref=e220]:
+          - heading "สรุปยอดขาย" [level=1] [ref=e221]
+          - paragraph [ref=e222]: 1 กรกฎาคม 2569 – 31 กรกฎาคม 2569 · 0 บิล
+        - generic [ref=e223]:
+          - button "วันนี้" [ref=e224] [cursor=pointer]
+          - button "7 วัน" [ref=e225] [cursor=pointer]
+          - button "เดือนนี้" [ref=e226] [cursor=pointer]
+          - button "กำหนดเอง" [ref=e227] [cursor=pointer]
+          - button "⬇ ส่งออก Excel" [ref=e228] [cursor=pointer]
+      - generic [ref=e229]:
+        - generic [ref=e230]:
+          - generic [ref=e231]: ยอดขายรวม
+          - generic [ref=e232]: "100"
+          - generic [ref=e233]: บาท · รวมรายรับ 100 / รายจ่าย 0
+        - generic [ref=e234]:
+          - generic [ref=e235]: เงินสด
+          - generic [ref=e236]: "100"
+          - generic [ref=e238]: 100% ของยอดรวม
+        - generic [ref=e239]:
+          - generic [ref=e240]: เงินโอน
+          - generic [ref=e241]: "0"
+          - generic [ref=e243]: 0% ของยอดรวม
+        - generic [ref=e244]:
+          - generic [ref=e245]: เฉลี่ยต่อบิล
+          - generic [ref=e246]: "0"
+          - generic [ref=e247]: บาท / บิล
+      - generic [ref=e248]:
+        - generic [ref=e249]:
+          - heading "กระทบยอดเงินสดรายวัน" [level=3] [ref=e250]
+          - textbox [ref=e251]: 2026-07-31
+        - generic [ref=e253]:
+          - generic [ref=e254]: เงินสดตั้งต้นของวัน
+          - spinbutton "0.00" [ref=e255]: "10"
+        - generic [ref=e256]:
+          - generic [ref=e257]:
+            - generic [ref=e258]: เงินตั้งต้น
+            - generic [ref=e259]: "10.00"
+          - generic [ref=e260]:
+            - generic [ref=e261]: +ขายเงินสด
+            - generic [ref=e262]: "0.00"
+          - generic [ref=e263]:
+            - generic [ref=e264]: +รายรับสด
+            - generic [ref=e265]: "100.00"
+          - generic [ref=e266]:
+            - generic [ref=e267]: −รายจ่ายสด
+            - generic [ref=e268]: "0.00"
+          - generic [ref=e269]:
+            - generic [ref=e270]: เงินสดคงเหลือปลายวัน
+            - generic [ref=e271]: "110.00"
+      - generic [ref=e272]:
+        - heading "รายรับ/รายจ่ายเพิ่มเติม (รวมเข้ายอดขาย)" [level=3] [ref=e273]
+        - generic [ref=e274]:
+          - generic [ref=e275]:
+            - generic [ref=e276]: วันที่
+            - textbox [ref=e277]: 2026-07-31
+          - generic [ref=e278]:
+            - generic [ref=e279]: ประเภท
+            - combobox [ref=e280] [cursor=pointer]:
+              - option "รายรับ" [selected]
+              - option "รายจ่าย"
+          - generic [ref=e281]:
+            - generic [ref=e282]: ช่องทาง
+            - combobox [ref=e283] [cursor=pointer]:
+              - option "เงินสด" [selected]
+              - option "เงินโอน"
+          - generic [ref=e284]:
+            - generic [ref=e285]: จำนวนเงิน
+            - spinbutton "0.00" [ref=e286]
+          - generic [ref=e287]:
+            - generic [ref=e288]: หมายเหตุ
+            - textbox "เช่น ค่าน้ำมัน, ดอกเบี้ย" [ref=e289]
+          - button "+ เพิ่ม" [active] [ref=e290] [cursor=pointer]
+        - generic [ref=e291]: 📭 ยังไม่มีรายการในช่วงนี้
+      - generic [ref=e292]:
+        - generic [ref=e293]:
+          - heading "ยอดขายรายวัน" [level=3] [ref=e294]
+          - generic [ref=e295]:
+            - generic [ref=e296]: เงินสด
+            - generic [ref=e298]: เงินโอน
+        - generic [ref=e300]: 📭 ไม่มีรายการขายในช่วงที่เลือก
+      - generic [ref=e301]:
+        - heading "ลูกค้าที่ซื้อมากที่สุด" [level=3] [ref=e302]
+        - generic [ref=e303]: 📭 ยังไม่มีข้อมูลลูกค้าในช่วงนี้
+  - generic [ref=e305]: บันทึกรายการแล้ว

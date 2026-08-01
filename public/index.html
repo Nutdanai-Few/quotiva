@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>แดชบอร์ด · Quotiva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+  <script type="module">
+    import { api, baht, dateTh, renderShell, el, toast } from '/assets/js/app.js';
+    const main = renderShell('/');
+
+    main.append(el('h1', { class: 'page-title' }, `ยอดขายวันนี้ · ${dateTh(new Date())}`));
+    const grid = el('div', { class: 'summary-grid' });
+    main.append(grid);
+    const actions = el('div', { style: 'margin:20px 0' },
+      el('a', { class: 'btn primary big', href: '/quotations/new.html' }, '+ สร้างใบเสนอราคา'));
+    main.append(actions);
+    const recent = el('div', { class: 'card' });
+    main.append(recent);
+
+    try {
+      const s = await api.get('/api/reports/daily');
+      grid.append(
+        stat('ยอดขายรวม', baht(s.grandTotal) + ' ฿', ''),
+        stat('เงินสด', baht(s.cash) + ' ฿', 'cash'),
+        stat('เงินโอน', baht(s.transfer) + ' ฿', 'transfer'),
+        stat('จำนวนบิล', s.billCount + ' บิล', ''),
+      );
+
+      recent.append(el('h3', {}, 'รายการขายวันนี้'));
+      if (!s.sales.length) {
+        recent.append(el('div', { class: 'empty' }, 'วันนี้ยังไม่มีรายการขาย — เริ่มด้วยการสร้างใบเสนอราคา'));
+      } else {
+        const t = el('table');
+        t.innerHTML = '<thead><tr><th>เลขที่</th><th>ลูกค้า</th><th class="r">ยอด</th><th>ช่องทาง</th></tr></thead>';
+        const tb = el('tbody');
+        for (const sale of s.sales) {
+          const ch = sale.payments.map(p => p.channel.name).join(', ');
+          const tr = el('tr');
+          tr.innerHTML = `<td>${sale.saleNo}</td><td>${sale.customer?.name ?? '-'}</td><td class="r">${baht(sale.grandTotal)}</td><td>${ch}</td>`;
+          tb.append(tr);
+        }
+        t.append(tb);
+        recent.append(t);
+      }
+    } catch (e) { toast(e.message, true); }
+
+    function stat(label, value, cls) {
+      return el('div', { class: 'stat ' + cls },
+        el('div', { class: 'label' }, label),
+        el('div', { class: 'value' }, value));
+    }
+  </script>
+</body>
+</html>

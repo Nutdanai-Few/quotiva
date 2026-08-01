@@ -1,0 +1,51 @@
+- generic [ref=e2]:
+  - generic [ref=e16]:
+    - banner [ref=e17]:
+      - generic [ref=e18]:
+        - generic [ref=e19]:
+          - generic [ref=e20]: Q
+          - text: Quotiva
+        - navigation [ref=e21]:
+          - link "📊 แดชบอร์ด" [ref=e22] [cursor=pointer]:
+            - /url: "#/"
+            - generic [ref=e23]: 📊
+            - generic [ref=e24]: แดชบอร์ด
+          - link "📄 ใบเสนอราคา" [ref=e25] [cursor=pointer]:
+            - /url: "#/quotations"
+            - generic [ref=e26]: 📄
+            - generic [ref=e27]: ใบเสนอราคา
+          - link "💰 สรุปยอดขาย" [ref=e28] [cursor=pointer]:
+            - /url: "#/reports"
+            - generic [ref=e29]: 💰
+            - generic [ref=e30]: สรุปยอดขาย
+          - button "🗂️ ข้อมูลหลัก ▾" [ref=e32] [cursor=pointer]:
+            - generic [ref=e33]: 🗂️
+            - generic [ref=e34]: ข้อมูลหลัก
+            - generic [ref=e35]: ▾
+        - 'generic "ไฟล์ข้อมูล: (เก็บในเบราว์เซอร์)" [ref=e36]': บันทึกแล้ว
+        - button "สลับโหมดสว่าง/มืด" [ref=e38] [cursor=pointer]: ☾
+        - button "สำรองข้อมูล" [ref=e39] [cursor=pointer]: ⬇
+        - button "นำเข้าข้อมูล" [ref=e40] [cursor=pointer]: ⬆
+    - main [ref=e41]:
+      - generic [ref=e197]:
+        - heading "ใบเสนอราคา" [level=1] [ref=e198]
+        - link "+ สร้างใหม่" [ref=e199] [cursor=pointer]:
+          - /url: "#/quotations/new"
+      - generic [ref=e200]:
+        - button "ทั้งหมด 1" [ref=e201] [cursor=pointer]
+        - button "กำลังดำเนินการ 1" [ref=e202] [cursor=pointer]
+        - button "ปิดการขายแล้ว 0" [ref=e203] [cursor=pointer]
+      - generic [ref=e205]:
+        - generic [ref=e206]:
+          - generic [ref=e207]: QT-202607-0001
+          - generic [ref=e208]: ร่าง
+        - generic [ref=e209]: บริษัท บราเดอร์ ออโต้พาร์ทส์ แอนด์ เอ็นจิเนียริ่ง จำกัด
+        - generic [ref=e210]: ออก 31 ก.ค. 2569
+        - generic [ref=e211]: 428.00 บาท
+        - generic [ref=e212]:
+          - button "ปิดการขาย" [ref=e213] [cursor=pointer]
+          - generic [ref=e214]:
+            - button "แก้ไข" [ref=e215] [cursor=pointer]
+            - button "PDF" [ref=e216] [cursor=pointer]
+            - button "ลบ" [ref=e217] [cursor=pointer]
+  - generic [ref=e218]: "บันทึกแล้ว: QT-202607-0001"

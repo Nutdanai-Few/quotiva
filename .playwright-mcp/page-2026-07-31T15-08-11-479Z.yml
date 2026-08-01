@@ -1,0 +1,85 @@
+- generic [ref=e16]:
+  - banner [ref=e17]:
+    - generic [ref=e18]:
+      - generic [ref=e19]:
+        - generic [ref=e20]: Q
+        - text: Quotiva
+      - navigation [ref=e21]:
+        - link "📊 แดชบอร์ด" [ref=e22] [cursor=pointer]:
+          - /url: "#/"
+          - generic [ref=e23]: 📊
+          - generic [ref=e24]: แดชบอร์ด
+        - link "📄 ใบเสนอราคา" [ref=e25] [cursor=pointer]:
+          - /url: "#/quotations"
+          - generic [ref=e26]: 📄
+          - generic [ref=e27]: ใบเสนอราคา
+        - link "💰 สรุปยอดขาย" [ref=e28] [cursor=pointer]:
+          - /url: "#/reports"
+          - generic [ref=e29]: 💰
+          - generic [ref=e30]: สรุปยอดขาย
+        - button "🗂️ ข้อมูลหลัก ▾" [ref=e32] [cursor=pointer]:
+          - generic [ref=e33]: 🗂️
+          - generic [ref=e34]: ข้อมูลหลัก
+          - generic [ref=e35]: ▾
+      - 'generic "ไฟล์ข้อมูล: (เก็บในเบราว์เซอร์)" [ref=e36]': บันทึกแล้ว
+      - button "สลับโหมดสว่าง/มืด" [ref=e38] [cursor=pointer]: ☾
+      - button "สำรองข้อมูล" [ref=e39] [cursor=pointer]: ⬇
+      - button "นำเข้าข้อมูล" [ref=e40] [cursor=pointer]: ⬆
+  - main [ref=e41]:
+    - heading "ใบเสนอราคาใหม่" [level=1] [ref=e138]
+    - generic [ref=e139]:
+      - generic [ref=e140]:
+        - generic [ref=e141]:
+          - heading "1 · ลูกค้า" [level=3] [ref=e142]
+          - generic [ref=e143]:
+            - generic [ref=e144]:
+              - generic [ref=e145]: เลือกลูกค้า *
+              - combobox [ref=e146] [cursor=pointer]:
+                - option "— เลือกลูกค้า —"
+                - option "บริษัท บราเดอร์ ออโต้พาร์ทส์ แอนด์ เอ็นจิเนียริ่ง จำกัด" [selected]
+            - generic [ref=e147]:
+              - generic [ref=e148]: วันที่ออก
+              - generic [ref=e149]: 31 ก.ค. 2569
+          - generic [ref=e186]: เลขผู้เสียภาษี 0105536109099 · 10 ซอย รามอินทรา 117 แยก 2 แขวงมีนบุรี เขตมีนบุรี กรุงเทพมหานคร 10510
+        - generic [ref=e150]:
+          - generic [ref=e151]:
+            - heading "2 · รายการสินค้า/บริการ" [level=3] [ref=e152]
+            - button "+ เพิ่มรายการ" [ref=e153] [cursor=pointer]
+          - generic [ref=e154]:
+            - combobox "พิมพ์ชื่อ หรือเลือกจากสินค้า" [ref=e155]
+            - spinbutton [ref=e156]: "1"
+            - spinbutton [ref=e157]: "0"
+            - spinbutton [ref=e158]: "0"
+            - generic [ref=e159]: "0.00"
+            - button "✕" [ref=e160] [cursor=pointer]
+        - generic [ref=e161]:
+          - heading "3 · ภาษีมูลค่าเพิ่ม" [level=3] [ref=e162]
+          - generic [ref=e163]:
+            - button "รวม VAT 7% ในราคา ระบบถอด VAT ออกมาแสดงในเอกสาร อัตรา VAT (%) 7" [ref=e187] [cursor=pointer]:
+              - generic [ref=e165]: รวม VAT 7% ในราคา
+              - generic [ref=e166]: ระบบถอด VAT ออกมาแสดงในเอกสาร
+              - generic [ref=e188]:
+                - generic [ref=e189]: อัตรา VAT (%)
+                - spinbutton [ref=e190]: "7"
+            - button "ไม่คิด VAT ใช้ราคาตามที่กรอกทั้งหมด" [ref=e167] [cursor=pointer]:
+              - generic [ref=e168]: ไม่คิด VAT
+              - generic [ref=e169]: ใช้ราคาตามที่กรอกทั้งหมด
+      - generic [ref=e170]:
+        - generic [ref=e171]:
+          - generic [ref=e172]: ยอดสุทธิ
+          - generic [ref=e173]: "0.00"
+          - generic [ref=e174]:
+            - generic [ref=e175]: รวมก่อนส่วนลด
+            - generic [ref=e176]: "0.00"
+          - generic [ref=e177]:
+            - generic [ref=e178]: ส่วนลด
+            - generic [ref=e179]: −0.00
+          - generic [ref=e191]:
+            - generic [ref=e192]: มูลค่าก่อน VAT
+            - generic [ref=e193]: "0.00"
+          - generic [ref=e194]:
+            - generic [ref=e195]: VAT 7% (ถอดจากราคา)
+            - generic [ref=e196]: "0.00"
+        - button "บันทึกใบเสนอราคา" [ref=e183] [cursor=pointer]
+        - button "ยกเลิก" [ref=e184] [cursor=pointer]
+        - generic [ref=e185]: ตรวจชื่อบริษัทและเลขผู้เสียภาษีที่หน้า “ข้อมูลบริษัท” ก่อนออก PDF เพื่อไม่ให้หัวเอกสารว่าง

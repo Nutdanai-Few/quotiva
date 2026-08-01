@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ข้อมูลบริษัท · Quotiva</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+  <script type="module">
+    import { api, renderShell, el, toast } from '/assets/js/app.js';
+    const main = renderShell('/master/company.html');
+    main.append(el('h1', { class: 'page-title' }, 'ข้อมูลบริษัท (ผู้ขาย)'));
+    const card = el('div', { class: 'card' });
+    main.append(card);
+
+    const c = await api.get('/api/company').catch(() => ({}));
+    const f = {};
+    card.append(field(f, 'name', 'ชื่อบริษัท *', c.name));
+    card.append(field(f, 'taxId', 'เลขประจำตัวผู้เสียภาษี', c.taxId));
+    card.append(field(f, 'address', 'ที่อยู่', c.address, 'textarea'));
+    const row = el('div', { class: 'row' });
+    row.append(field(f, 'phone', 'เบอร์โทร', c.phone));
+    row.append(field(f, 'email', 'อีเมล', c.email));
+    card.append(row);
+    card.append(field(f, 'logoPath', 'URL โลโก้ (ไม่บังคับ)', c.logoPath));
+
+    const save = el('button', { class: 'btn primary', style: 'margin-top:16px',
+      onclick: async () => {
+        try {
+          const body = {};
+          for (const k in f) body[k] = f[k].value || null;
+          await api.put('/api/company', body);
+          toast('บันทึกข้อมูลบริษัทแล้ว');
+        } catch (e) { toast(e.message, true); }
+      } }, 'บันทึก');
+    card.append(save);
+
+    function field(store, key, label, value, type = 'input') {
+      const wrap = el('div');
+      wrap.append(el('label', {}, label));
+      const input = type === 'textarea' ? el('textarea', { rows: 2 }) : el('input', {});
+      input.value = value ?? '';
+      store[key] = input;
+      wrap.append(input);
+      return wrap;
+    }
+  </script>
+</body>
+</html>

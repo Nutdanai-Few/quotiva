@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สร้างใบเสนอราคา · Quotiva</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+  <script type="module">
+    import { api, baht, renderShell, el, toast } from '/assets/js/app.js';
+    const main = renderShell(null);
+    main.append(el('h1', { class: 'page-title' }, 'สร้างใบเสนอราคา'));
+
+    const [customers, products, settings] = await Promise.all([
+      api.get('/api/customers?active=true'),
+      api.get('/api/products?active=true'),
+      api.get('/api/settings'),
+    ]);
+
+    // ---- หัวเอกสาร ----
+    const head = el('div', { class: 'card' });
+    const customerSel = el('select', {});
+    customerSel.innerHTML = '<option value="">— เลือกลูกค้า —</option>' +
+      customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    const vatMode = el('select', {});
+    vatMode.innerHTML = '<option value="none">แยก = ไม่คิด VAT</option><option value="included">รวม VAT</option>';
+    vatMode.value = settings.vatMode;
+    const vatRate = el('input', { type: 'number', step: '0.01', value: settings.vatRate });
+    const custErr = el('div', { class: 'err' });
+    const row = el('div', { class: 'row' });
+    row.append(wrap('ลูกค้า *', customerSel), wrap('โหมด VAT', vatMode), wrap('อัตรา VAT (%)', vatRate));
+    head.append(row, custErr);
+    main.append(head);
+
+    // ---- รายการสินค้า ----
+    const itemsCard = el('div', { class: 'card' });
+    itemsCard.append(el('h3', {}, 'รายการสินค้า/บริการ'));
+    const table = el('table');
+    table.innerHTML = `<thead><tr>
+      <th>รายการ</th><th style="width:90px" class="r">จำนวน</th>
+      <th style="width:110px" class="r">ราคา/หน่วย</th><th style="width:100px" class="r">ส่วนลด</th>
+      <th style="width:110px" class="r">รวม</th><th style="width:60px"></th></tr></thead>`;
+    const tbody = el('tbody');
+    table.append(tbody);
+    itemsCard.append(table);
+    itemsCard.append(el('button', { class: 'btn', style: 'margin-top:12px', onclick: () => addRow() }, '+ เพิ่มบรรทัด'));
+    main.append(itemsCard);
+
+    // ---- สรุปยอด ----
+    const totalCard = el('div', { class: 'card', style: 'max-width:360px;margin-left:auto' });
+    main.append(totalCard);
+
+    const saveBtn = el('button', { class: 'btn primary big', onclick: save }, 'บันทึกใบเสนอราคา');
+    main.append(el('div', { style: 'text-align:right' }, saveBtn));
+
+    const rows = [];
+    addRow();
+    recalc();
+
+    function addRow(preset) {
+      const tr = el('tr');
+      const desc = el('input', { placeholder: 'พิมพ์ชื่อ หรือเลือกจากสินค้า', list: 'product-list' });
+      const qty = el('input', { type: 'number', step: '0.01', value: preset?.qty ?? 1 });
+      const price = el('input', { type: 'number', step: '0.01', value: preset?.price ?? 0 });
+      const disc = el('input', { type: 'number', step: '0.01', value: 0 });
+      const lineTotal = el('td', { class: 'r' }, '0.00');
+      const rowObj = { desc, qty, price, disc, lineTotal, productId: null, imagePath: preset?.imagePath ?? null };
+      // ปุ่มบันทึกชื่อใหม่เข้าข้อมูลหลัก (โผล่เมื่อชื่อยังไม่มีใน master)
+      const saveMaster = el('button', {
+        class: 'btn', type: 'button',
+        style: 'display:none;margin-top:6px;font-size:12px;padding:4px 10px',
+        title: 'บันทึกสินค้า/บริการนี้เข้าข้อมูลหลัก',
+        onclick: () => saveToMaster(),
+      }, '+ บันทึกเข้าข้อมูลหลัก');
+      const descCell = el('td');
+
+      // ---- แนบ/วางรูปภาพประจำรายการ ----
+      const fileInput = el('input', { type: 'file', accept: 'image/*', style: 'display:none' });
+      const attachBtn = el('button', {
+        class: 'btn', type: 'button',
+        style: 'margin-top:6px;font-size:12px;padding:4px 10px',
+        title: 'แนบรูป หรือกดที่ช่องรายการแล้ววาง (Ctrl+V)',
+        onclick: () => fileInput.click(),
+      }, '🖼️ แนบรูป');
+      const thumb = el('img', { style: 'display:none;max-height:48px;max-width:80px;border:1px solid var(--line,#ddd);border-radius:6px;vertical-align:middle' });
+      const removeImg = el('button', {
+        class: 'btn danger', type: 'button',
+        style: 'display:none;font-size:12px;padding:4px 8px;margin-left:6px',
+        title: 'ลบรูป', onclick: () => setImage(null),
+      }, '✕');
+      const imgBox = el('div', { style: 'display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap' });
+      imgBox.append(attachBtn, thumb, removeImg);
+
+      function setImage(path) {
+        rowObj.imagePath = path;
+        if (path) {
+          thumb.src = path; thumb.style.display = 'inline-block';
+          removeImg.style.display = 'inline-block';
+          attachBtn.textContent = '🖼️ เปลี่ยนรูป';
+        } else {
+          thumb.removeAttribute('src'); thumb.style.display = 'none';
+          removeImg.style.display = 'none';
+          attachBtn.textContent = '🖼️ แนบรูป';
+        }
+      }
+
+      async function uploadDataUrl(dataUrl) {
+        attachBtn.disabled = true;
+        const prev = attachBtn.textContent;
+        attachBtn.textContent = 'กำลังอัปโหลด…';
+        try {
+          const { path } = await api.post('/api/uploads', { dataUrl });
+          setImage(path);
+          toast('แนบรูปแล้ว');
+        } catch (e) {
+          toast(e.message, true);
+          attachBtn.textContent = prev;
+        } finally {
+          attachBtn.disabled = false;
+        }
+      }
+
+      function readAndUpload(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = () => uploadDataUrl(reader.result);
+        reader.readAsDataURL(file);
+      }
+
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files[0]) readAndUpload(fileInput.files[0]);
+        fileInput.value = '';
+      });
+      // วางรูปที่คัดลอกมา (paste) ขณะโฟกัสอยู่ในช่องรายการของบรรทัดนี้
+      desc.addEventListener('paste', (e) => {
+        const item = [...(e.clipboardData?.items ?? [])].find(i => i.type.startsWith('image/'));
+        if (item) { e.preventDefault(); readAndUpload(item.getAsFile()); }
+      });
+      if (rowObj.imagePath) setImage(rowObj.imagePath);
+
+      descCell.append(desc, saveMaster, fileInput, imgBox);
+
+      function syncMaster() {
+        const name = desc.value.trim();
+        const p = products.find(p => p.name === name);
+        if (p) {
+          rowObj.productId = p.id;
+          saveMaster.style.display = 'none';
+        } else {
+          rowObj.productId = null;
+          saveMaster.style.display = name ? 'inline-block' : 'none';
+        }
+        return p;
+      }
+
+      async function saveToMaster() {
+        const name = desc.value.trim();
+        if (!name) return;
+        saveMaster.disabled = true;
+        try {
+          const p = await api.post('/api/products', {
+            name,
+            unit: 'หน่วย',
+            unitPrice: Number(price.value) || 0,
+          });
+          products.push(p);
+          refreshProductList();
+          rowObj.productId = p.id;
+          saveMaster.style.display = 'none';
+          toast('เพิ่มเข้าข้อมูลหลักแล้ว: ' + p.name);
+        } catch (e) {
+          toast(e.message, true);
+        } finally {
+          saveMaster.disabled = false;
+        }
+      }
+
+      [qty, price, disc].forEach(i => i.addEventListener('input', recalc));
+      desc.addEventListener('input', () => {
+        const p = syncMaster();
+        if (p) { price.value = p.unitPrice; recalc(); }
+      });
+      const del = el('button', { class: 'btn danger', onclick: () => {
+        const i = rows.indexOf(rowObj); if (i >= 0) rows.splice(i, 1); tr.remove(); recalc();
+      } }, '✕');
+      tr.append(descCell, td(qty), td(price), td(disc), lineTotal, td(del));
+      tbody.append(tr);
+      rows.push(rowObj);
+    }
+
+    function recalc() {
+      let subtotal = 0, discountTotal = 0;
+      for (const r of rows) {
+        const gross = (Number(r.qty.value) || 0) * (Number(r.price.value) || 0);
+        const d = Number(r.disc.value) || 0;
+        const lt = gross - d;
+        r.lineTotal.textContent = baht(lt);
+        subtotal += gross; discountTotal += d;
+      }
+      const net = subtotal - discountTotal;
+      let vat = 0;
+      if (vatMode.value === 'included' && Number(vatRate.value) > 0)
+        vat = net * Number(vatRate.value) / (100 + Number(vatRate.value));
+      totalCard.innerHTML = '';
+      totalCard.append(
+        line('ยอดรวม', baht(subtotal)),
+        line('ส่วนลดรวม', baht(discountTotal)),
+        line(vatMode.value === 'included' ? `VAT ${vatRate.value}% (รวมในราคา)` : 'VAT', vatMode.value === 'included' ? baht(vat) : 'ไม่คิด VAT'),
+        line('ยอดสุทธิ', baht(net), true),
+      );
+    }
+    vatMode.addEventListener('change', recalc);
+    vatRate.addEventListener('input', recalc);
+
+    async function save() {
+      custErr.textContent = '';
+      if (!customerSel.value) { custErr.textContent = 'กรุณาเลือกลูกค้า'; return; }
+      const items = rows.filter(r => r.desc.value.trim()).map(r => ({
+        productId: r.productId, description: r.desc.value, unit: 'หน่วย',
+        quantity: Number(r.qty.value) || 0, unitPrice: Number(r.price.value) || 0,
+        discount: Number(r.disc.value) || 0, imagePath: r.imagePath,
+      }));
+      if (!items.length) { toast('ต้องมีอย่างน้อย 1 รายการ', true); return; }
+      saveBtn.disabled = true;
+      try {
+        const q = await api.post('/api/quotations', {
+          customerId: Number(customerSel.value), vatMode: vatMode.value, vatRate: vatRate.value, items,
+        });
+        toast('บันทึกแล้ว: ' + q.quotationNo);
+        setTimeout(() => location.href = '/quotations/list.html', 800);
+      } catch (e) { toast(e.message, true); saveBtn.disabled = false; }
+    }
+
+    // datalist สินค้า
+    const dl = el('datalist', { id: 'product-list' });
+    function refreshProductList() {
+      dl.innerHTML = products.map(p => `<option value="${p.name}">`).join('');
+    }
+    refreshProductList();
+    document.body.append(dl);
+
+    function wrap(label, node) { const w = el('div'); w.append(el('label', {}, label), node); return w; }
+    function td(node) { const c = el('td'); c.append(node); return c; }
+    function line(label, val, bold) {
+      const d = el('div', { style: `display:flex;justify-content:space-between;padding:6px 0;${bold ? 'font-weight:700;font-size:19px;border-top:2px solid var(--brand);margin-top:6px' : ''}` });
+      d.append(el('span', {}, label), el('span', {}, val));
+      return d;
+    }
+  </script>
+</body>
+</html>

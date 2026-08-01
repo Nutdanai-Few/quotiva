@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ใบเสนอราคา · Quotiva</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <style>
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 50; }
+    .modal { background: #fff; border-radius: 14px; padding: 24px; width: 480px; max-width: 92vw; }
+    .status { font-size: 13px; padding: 2px 10px; border-radius: 6px; background: #eef; }
+    .status.converted { background: #e6f5ec; color: var(--cash); }
+  </style>
+</head>
+<body>
+  <script type="module">
+    import { api, baht, dateTh, renderShell, el, toast } from '/assets/js/app.js';
+    const main = renderShell('/quotations/list.html');
+    const head = el('div', { style: 'display:flex;justify-content:space-between;align-items:center' });
+    head.append(el('h1', { class: 'page-title', style: 'margin:0' }, 'ใบเสนอราคา'));
+    head.append(el('a', { class: 'btn primary', href: '/quotations/new.html' }, '+ สร้างใหม่'));
+    main.append(head);
+    const card = el('div', { class: 'card', style: 'margin-top:16px' });
+    main.append(card);
+
+    let channels = [];
+    await Promise.all([load(), loadChannels()]);
+
+    async function loadChannels() { channels = await api.get('/api/payment-channels?active=true'); }
+
+    async function load() {
+      const list = await api.get('/api/quotations');
+      card.innerHTML = '';
+      if (!list.length) { card.append(el('div', { class: 'empty' }, 'ยังไม่มีใบเสนอราคา')); return; }
+      const t = el('table');
+      t.innerHTML = '<thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>วันที่</th><th class="r">ยอดสุทธิ</th><th>สถานะ</th><th></th></tr></thead>';
+      const tb = el('tbody');
+      for (const q of list) {
+        const tr = el('tr');
+        tr.append(el('td', {}, q.quotationNo), el('td', {}, q.customer?.name ?? '-'), el('td', {}, dateTh(q.issueDate)));
+        tr.append(el('td', { class: 'r' }, baht(q.grandTotal)));
+        tr.append(el('td', {}, el('span', { class: 'status ' + q.status }, statusTh(q.status))));
+        const act = el('td', { class: 'actions' });
+        act.append(el('a', { class: 'btn', href: '/api/quotations/' + q.id + '/pdf', target: '_blank' }, 'PDF'));
+        if (q.status !== 'converted')
+          act.append(el('button', { class: 'btn primary', onclick: () => openConvert(q) }, 'ปิดการขาย'));
+        tr.append(act); tb.append(tr);
+      }
+      t.append(tb); card.append(t);
+    }
+
+    function statusTh(s) {
+      return { draft: 'ร่าง', sent: 'ส่งแล้ว', accepted: 'ตกลง', rejected: 'ปฏิเสธ', expired: 'หมดอายุ', converted: 'ขายแล้ว' }[s] ?? s;
+    }
+
+    function openConvert(q) {
+      const grand = Number(q.grandTotal);
+      const bg = el('div', { class: 'modal-bg' });
+      const modal = el('div', { class: 'modal' });
+      modal.append(el('h3', {}, `ปิดการขาย ${q.quotationNo}`));
+      modal.append(el('p', { class: 'muted' }, `ยอดที่ต้องชำระ ${baht(grand)} ฿ — เลือกช่องทาง (แบ่งจ่ายได้)`));
+
+      const payRows = [];
+      const payList = el('div');
+      modal.append(payList);
+      addPay(grand);
+
+      modal.append(el('button', { class: 'btn', style: 'margin:8px 0', onclick: () => addPay(0) }, '+ เพิ่มช่องทาง'));
+
+      const sumLine = el('div', { style: 'font-weight:700;margin:8px 0' });
+      modal.append(sumLine);
+      updateSum();
+
+      const actions = el('div', { style: 'display:flex;gap:8px;justify-content:flex-end;margin-top:12px' });
+      const confirm = el('button', { class: 'btn primary', onclick: doConvert }, 'ยืนยันการขาย');
+      actions.append(el('button', { class: 'btn', onclick: () => bg.remove() }, 'ยกเลิก'), confirm);
+      modal.append(actions);
+      bg.append(modal); document.body.append(bg);
+
+      function addPay(amount) {
+        const sel = el('select', {});
+        sel.innerHTML = channels.map(c => `<option value="${c.id}">${c.name} (${c.type === 'cash' ? 'เงินสด' : 'เงินโอน'})</option>`).join('');
+        const amt = el('input', { type: 'number', step: '0.01', value: amount || '' });
+        amt.addEventListener('input', updateSum);
+        const r = el('div', { class: 'row', style: 'margin-bottom:8px' });
+        r.append(sel, amt);
+        const obj = { sel, amt, r };
+        payRows.push(obj);
+        payList.append(r);
+        updateSum();
+      }
+      function updateSum() {
+        const total = payRows.reduce((s, p) => s + (Number(p.amt.value) || 0), 0);
+        const match = Math.abs(total - grand) < 0.005;
+        sumLine.textContent = `ชำระรวม ${baht(total)} / ${baht(grand)} ฿`;
+        sumLine.style.color = match ? 'var(--cash)' : 'var(--danger)';
+        confirm.disabled = !match;
+      }
+      async function doConvert() {
+        try {
+          await api.post(`/api/quotations/${q.id}/convert`, {
+            payments: payRows.map(p => ({ paymentChannelId: Number(p.sel.value), amount: Number(p.amt.value) })),
+          });
+          toast('ปิดการขายสำเร็จ'); bg.remove(); await load();
+        } catch (e) { toast(e.message, true); }
+      }
+    }
+  </script>
+</body>
+</html>

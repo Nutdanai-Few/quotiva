@@ -1,0 +1,57 @@
+- generic [ref=e2]:
+  - generic [ref=e16]:
+    - banner [ref=e17]:
+      - generic [ref=e18]:
+        - generic [ref=e19]:
+          - generic [ref=e20]: Q
+          - text: Quotiva
+        - navigation [ref=e21]:
+          - link "📊 แดชบอร์ด" [ref=e22] [cursor=pointer]:
+            - /url: "#/"
+            - generic [ref=e23]: 📊
+            - generic [ref=e24]: แดชบอร์ด
+          - link "📄 ใบเสนอราคา" [ref=e25] [cursor=pointer]:
+            - /url: "#/quotations"
+            - generic [ref=e26]: 📄
+            - generic [ref=e27]: ใบเสนอราคา
+          - link "💰 สรุปยอดขาย" [ref=e28] [cursor=pointer]:
+            - /url: "#/reports"
+            - generic [ref=e29]: 💰
+            - generic [ref=e30]: สรุปยอดขาย
+          - button "🗂️ ข้อมูลหลัก ▾" [ref=e32] [cursor=pointer]:
+            - generic [ref=e33]: 🗂️
+            - generic [ref=e34]: ข้อมูลหลัก
+            - generic [ref=e35]: ▾
+        - 'generic "ไฟล์ข้อมูล: (เก็บในเบราว์เซอร์)" [ref=e36]': บันทึกแล้ว
+        - button "สลับโหมดสว่าง/มืด" [ref=e38] [cursor=pointer]: ☾
+        - button "สำรองข้อมูล" [ref=e39] [cursor=pointer]: ⬇
+        - button "นำเข้าข้อมูล" [ref=e40] [cursor=pointer]: ⬆
+    - main [ref=e41]:
+      - heading "จัดการลูกค้า" [level=1] [ref=e107]
+      - generic [ref=e108]:
+        - heading "เพิ่มลูกค้าใหม่" [level=3] [ref=e109]
+        - generic [ref=e110]:
+          - textbox "ชื่อลูกค้า/บริษัท *" [ref=e111]
+          - textbox "ผู้ติดต่อ" [ref=e112]
+          - textbox "เบอร์โทร" [ref=e113]
+        - generic [ref=e114]:
+          - textbox "เลขผู้เสียภาษี" [ref=e115]
+          - textbox "ที่อยู่" [ref=e116]
+        - button "+ เพิ่มลูกค้า" [active] [ref=e117] [cursor=pointer]
+      - generic [ref=e118]:
+        - heading "รายชื่อลูกค้า (1)" [level=3] [ref=e121]
+        - table [ref=e122]:
+          - rowgroup [ref=e123]:
+            - row [ref=e124]:
+              - columnheader "ชื่อ" [ref=e125]
+              - columnheader "ผู้ติดต่อ" [ref=e126]
+              - columnheader "เบอร์" [ref=e127]
+              - columnheader [ref=e128]
+          - rowgroup [ref=e129]:
+            - row [ref=e130]:
+              - cell "บริษัท บราเดอร์ ออโต้พาร์ทส์ แอนด์ เอ็นจิเนียริ่ง จำกัด" [ref=e131]
+              - cell "-" [ref=e132]
+              - cell "02 918 6986" [ref=e133]
+              - cell [ref=e134]:
+                - button "ลบ" [ref=e135] [cursor=pointer]
+  - generic [ref=e136]: เพิ่มลูกค้าแล้ว

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ช่องทางรับเงิน · Quotiva</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+  <script type="module">
+    import { api, renderShell, el, toast } from '/assets/js/app.js';
+    const main = renderShell('/master/payment-channels.html');
+    main.append(el('h1', { class: 'page-title' }, 'ช่องทางรับเงิน'));
+
+    const form = el('div', { class: 'card' });
+    form.append(el('h3', {}, 'เพิ่มช่องทางใหม่'));
+    const name = el('input', { placeholder: 'ชื่อช่องทาง *' });
+    const type = el('select', {});
+    type.innerHTML = '<option value="cash">เงินสด</option><option value="transfer">เงินโอน</option>';
+    const bank = el('input', { placeholder: 'บัญชีปลายทาง (เฉพาะเงินโอน)' });
+    const r = el('div', { class: 'row' }); r.append(name, type, bank);
+    form.append(r);
+    form.append(el('button', { class: 'btn primary', style: 'margin-top:12px', onclick: add }, '+ เพิ่มช่องทาง'));
+    main.append(form);
+
+    const listCard = el('div', { class: 'card' });
+    main.append(listCard);
+    await load();
+
+    async function add() {
+      if (!name.value.trim()) return toast('กรุณากรอกชื่อช่องทาง', true);
+      try {
+        await api.post('/api/payment-channels', { name: name.value, type: type.value, bankAccount: bank.value || null });
+        name.value = ''; bank.value = '';
+        toast('เพิ่มช่องทางแล้ว'); await load();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function load() {
+      const list = await api.get('/api/payment-channels?active=true');
+      listCard.innerHTML = '';
+      listCard.append(el('h3', {}, `ช่องทางรับเงิน (${list.length})`));
+      const t = el('table');
+      t.innerHTML = '<thead><tr><th>ชื่อ</th><th>ประเภท</th><th>บัญชี</th><th></th></tr></thead>';
+      const tb = el('tbody');
+      for (const c of list) {
+        const tr = el('tr');
+        tr.append(el('td', {}, c.name));
+        const badge = el('span', { class: 'badge ' + c.type }, c.type === 'cash' ? 'เงินสด' : 'เงินโอน');
+        tr.append(el('td', {}, badge), el('td', {}, c.bankAccount ?? '-'));
+        const act = el('td');
+        act.append(el('button', { class: 'btn danger', onclick: async () => {
+          if (!confirm(`ลบช่องทาง "${c.name}"?`)) return;
+          try { await api.del('/api/payment-channels/' + c.id); toast('ลบแล้ว'); await load(); }
+          catch (e) { toast(e.message, true); }
+        } }, 'ลบ'));
+        tr.append(act); tb.append(tr);
+      }
+      t.append(tb); listCard.append(t);
+    }
+  </script>
+</body>
+</html>

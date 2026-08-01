@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สรุปยอดขาย · Quotiva</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+  <script type="module">
+    import { api, baht, dateTh, renderShell, el, toast } from '/assets/js/app.js';
+    const main = renderShell('/reports/index.html');
+    main.append(el('h1', { class: 'page-title' }, 'สรุปยอดขาย'));
+
+    const today = new Date().toISOString().slice(0, 10);
+    const filter = el('div', { class: 'card', style: 'display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap' });
+    const from = el('input', { type: 'date', value: today });
+    const to = el('input', { type: 'date', value: today });
+    filter.append(
+      wrap('ตั้งแต่', from), wrap('ถึง', to),
+      el('button', { class: 'btn primary', onclick: run }, 'ดูสรุป'),
+      el('button', { class: 'btn', onclick: () => location.href = `/api/reports/export?from=${from.value}&to=${to.value}` }, '⬇ ส่งออก CSV'),
+    );
+    main.append(filter);
+
+    const grid = el('div', { class: 'summary-grid' });
+    main.append(grid);
+    const detail = el('div', { class: 'card' });
+    main.append(detail);
+    await run();
+
+    async function run() {
+      try {
+        const s = await api.get(`/api/reports/sales?from=${from.value}&to=${to.value}`);
+        grid.innerHTML = '';
+        grid.append(
+          stat('ยอดขายรวม', baht(s.grandTotal) + ' ฿', ''),
+          stat('เงินสด', baht(s.cash) + ' ฿', 'cash'),
+          stat('เงินโอน', baht(s.transfer) + ' ฿', 'transfer'),
+          stat('จำนวนบิล', s.billCount + ' บิล', ''),
+        );
+        detail.innerHTML = '';
+        detail.append(el('h3', {}, 'รายการขาย'));
+        if (!s.sales.length) { detail.append(el('div', { class: 'empty' }, 'ไม่มีรายการขายในช่วงที่เลือก')); return; }
+        const t = el('table');
+        t.innerHTML = '<thead><tr><th>เลขที่</th><th>วันที่</th><th>ลูกค้า</th><th class="r">ยอด</th><th>ช่องทาง</th></tr></thead>';
+        const tb = el('tbody');
+        for (const sale of s.sales) {
+          const tr = el('tr');
+          const ch = sale.payments.map(p => `${p.channel.name} ${baht(p.amount)}`).join(', ');
+          tr.innerHTML = `<td>${sale.saleNo}</td><td>${dateTh(sale.saleDate)}</td><td>${sale.customer?.name ?? '-'}</td><td class="r">${baht(sale.grandTotal)}</td><td>${ch}</td>`;
+          tb.append(tr);
+        }
+        t.append(tb); detail.append(t);
+      } catch (e) { toast(e.message, true); }
+    }
+
+    function stat(label, value, cls) {
+      return el('div', { class: 'stat ' + cls }, el('div', { class: 'label' }, label), el('div', { class: 'value' }, value));
+    }
+    function wrap(label, node) { const w = el('div'); w.append(el('label', {}, label), node); return w; }
+  </script>
+</body>
+</html>

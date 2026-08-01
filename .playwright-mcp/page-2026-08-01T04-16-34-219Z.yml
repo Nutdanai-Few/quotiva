@@ -1,0 +1,13 @@
+- generic [ref=e3]:
+  - button "สลับโหมดสว่าง/มืด" [ref=e4] [cursor=pointer]: ☾
+  - generic [ref=e5]: Quotiva
+  - paragraph [ref=e6]: ระบบใบเสนอราคาและบันทึกยอดขาย — ข้อมูลเก็บเป็นไฟล์บนเครื่องคุณเอง
+  - generic [ref=e7]:
+    - heading "เริ่มต้นใช้งาน" [level=2] [ref=e8]
+    - paragraph [ref=e9]:
+      - text: เลือกที่เก็บไฟล์ข้อมูล (เช่น
+      - code [ref=e10]: quotiva-data.json
+      - text: ") ครั้งเดียว จากนั้นทุกการเปลี่ยนแปลงจะถูกบันทึกลงไฟล์นั้นอัตโนมัติแนะนำ: เก็บไว้ในโฟลเดอร์ OneDrive/Google Drive เพื่อสำรองขึ้นคลาวด์"
+    - generic [ref=e11]:
+      - button "＋ สร้างไฟล์ข้อมูลใหม่" [ref=e12] [cursor=pointer]
+      - button "📂 เปิดไฟล์ที่มีอยู่" [ref=e13] [cursor=pointer]

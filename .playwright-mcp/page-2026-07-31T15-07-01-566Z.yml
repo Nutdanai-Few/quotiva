@@ -1,0 +1,52 @@
+- generic [ref=e2]:
+  - generic [ref=e16]:
+    - banner [ref=e17]:
+      - generic [ref=e18]:
+        - generic [ref=e19]:
+          - generic [ref=e20]: Q
+          - text: Quotiva
+        - navigation [ref=e21]:
+          - link "📊 แดชบอร์ด" [ref=e22] [cursor=pointer]:
+            - /url: "#/"
+            - generic [ref=e23]: 📊
+            - generic [ref=e24]: แดชบอร์ด
+          - link "📄 ใบเสนอราคา" [ref=e25] [cursor=pointer]:
+            - /url: "#/quotations"
+            - generic [ref=e26]: 📄
+            - generic [ref=e27]: ใบเสนอราคา
+          - link "💰 สรุปยอดขาย" [ref=e28] [cursor=pointer]:
+            - /url: "#/reports"
+            - generic [ref=e29]: 💰
+            - generic [ref=e30]: สรุปยอดขาย
+          - button "🗂️ ข้อมูลหลัก ▾" [ref=e32] [cursor=pointer]:
+            - generic [ref=e33]: 🗂️
+            - generic [ref=e34]: ข้อมูลหลัก
+            - generic [ref=e35]: ▾
+        - 'generic "ไฟล์ข้อมูล: (เก็บในเบราว์เซอร์)" [ref=e36]': บันทึกแล้ว
+        - button "สลับโหมดสว่าง/มืด" [ref=e38] [cursor=pointer]: ☾
+        - button "สำรองข้อมูล" [ref=e39] [cursor=pointer]: ⬇
+        - button "นำเข้าข้อมูล" [ref=e40] [cursor=pointer]: ⬆
+    - main [ref=e41]:
+      - heading "ข้อมูลบริษัท (ผู้ขาย)" [level=1] [ref=e83]
+      - generic [ref=e84]:
+        - generic [ref=e85]: ชื่อบริษัท *
+        - textbox [ref=e86]: บริษัท แปดหนึ่งพลัส แอ็ดเวอร์ไทซิ่ง จำกัด
+        - generic [ref=e87]: ชื่อบริษัท (ภาษาอังกฤษ)
+        - textbox [ref=e88]: 81 PLUS ADVERTISING CO.,LTD.
+        - generic [ref=e89]: เลขประจำตัวผู้เสียภาษี
+        - textbox [ref=e90]: "0105555020421"
+        - generic [ref=e91]: ที่อยู่
+        - textbox [ref=e92]: 40/682 หมู่บ้าน เค.ซี.รามอินทรา 8 ถ.ไทยรามัญ แขวงสามวาตะวันตก เขตคลองสามวา กรุงเทพมหานคร 10510
+        - generic [ref=e93]:
+          - generic [ref=e94]:
+            - generic [ref=e95]: เบอร์โทร
+            - textbox [ref=e96]: 099-081-0444
+          - generic [ref=e97]:
+            - generic [ref=e98]: อีเมล
+            - textbox [ref=e99]: winit.aes@gmail.com
+        - generic [ref=e100]: โลโก้ (ไม่บังคับ)
+        - button "Choose File" [ref=e101] [cursor=pointer]
+        - generic [ref=e102]: ลายเซ็นผู้เสนอราคา (ไม่บังคับ — แสดงในช่องลงนาม PDF)
+        - button "Choose File" [ref=e103] [cursor=pointer]
+        - button "บันทึก" [active] [ref=e105] [cursor=pointer]
+  - generic [ref=e106]: บันทึกข้อมูลบริษัทแล้ว

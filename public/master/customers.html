@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ลูกค้า · Quotiva</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+  <script type="module">
+    import { api, renderShell, el, toast } from '/assets/js/app.js';
+    const main = renderShell('/master/customers.html');
+    main.append(el('h1', { class: 'page-title' }, 'จัดการลูกค้า'));
+
+    const form = el('div', { class: 'card' });
+    form.append(el('h3', {}, 'เพิ่มลูกค้าใหม่'));
+    const name = el('input', { placeholder: 'ชื่อลูกค้า/บริษัท *' });
+    const contact = el('input', { placeholder: 'ผู้ติดต่อ' });
+    const phone = el('input', { placeholder: 'เบอร์โทร' });
+    const taxId = el('input', { placeholder: 'เลขผู้เสียภาษี' });
+    const address = el('input', { placeholder: 'ที่อยู่' });
+    const r1 = el('div', { class: 'row' }); r1.append(name, contact, phone);
+    const r2 = el('div', { class: 'row' }); r2.append(taxId, address);
+    form.append(r1, r2);
+    form.append(el('button', { class: 'btn primary', style: 'margin-top:12px', onclick: add }, '+ เพิ่มลูกค้า'));
+    main.append(form);
+
+    const listCard = el('div', { class: 'card' });
+    main.append(listCard);
+    await load();
+
+    async function add() {
+      if (!name.value.trim()) return toast('กรุณากรอกชื่อลูกค้า', true);
+      try {
+        await api.post('/api/customers', {
+          name: name.value, contactName: contact.value || null,
+          phone: phone.value || null, taxId: taxId.value || null, address: address.value || null,
+        });
+        [name, contact, phone, taxId, address].forEach(i => i.value = '');
+        toast('เพิ่มลูกค้าแล้ว');
+        await load();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function load() {
+      const list = await api.get('/api/customers?active=true');
+      listCard.innerHTML = '';
+      listCard.append(el('h3', {}, `รายชื่อลูกค้า (${list.length})`));
+      if (!list.length) { listCard.append(el('div', { class: 'empty' }, 'ยังไม่มีลูกค้า')); return; }
+      const t = el('table');
+      t.innerHTML = '<thead><tr><th>ชื่อ</th><th>ผู้ติดต่อ</th><th>เบอร์</th><th></th></tr></thead>';
+      const tb = el('tbody');
+      for (const c of list) {
+        const tr = el('tr');
+        tr.append(el('td', {}, c.name), el('td', {}, c.contactName ?? '-'), el('td', {}, c.phone ?? '-'));
+        const act = el('td');
+        act.append(el('button', { class: 'btn danger', onclick: async () => {
+          if (!confirm(`ลบลูกค้า "${c.name}"?`)) return;
+          await api.del('/api/customers/' + c.id); toast('ลบแล้ว'); await load();
+        } }, 'ลบ'));
+        tr.append(act); tb.append(tr);
+      }
+      t.append(tb); listCard.append(t);
+    }
+  </script>
+</body>
+</html>

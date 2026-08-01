@@ -1,0 +1,76 @@
+- generic [ref=e2]:
+  - navigation [ref=e3]:
+    - generic [ref=e4]: Quotiva
+    - link "📊 แดชบอร์ด" [ref=e5] [cursor=pointer]:
+      - /url: /
+    - link "📄 ใบเสนอราคา" [ref=e6] [cursor=pointer]:
+      - /url: /quotations/list.html
+    - link "💰 สรุปยอดขาย" [ref=e7] [cursor=pointer]:
+      - /url: /reports/index.html
+    - generic [ref=e8]: ข้อมูลหลัก (Master)
+    - link "🏢 ข้อมูลบริษัท" [ref=e9] [cursor=pointer]:
+      - /url: /master/company.html
+    - link "⚙️ ตั้งค่าระบบ" [ref=e10] [cursor=pointer]:
+      - /url: /master/settings.html
+    - link "👥 ลูกค้า" [ref=e11] [cursor=pointer]:
+      - /url: /master/customers.html
+    - link "📦 สินค้า/บริการ" [ref=e12] [cursor=pointer]:
+      - /url: /master/products.html
+    - link "💳 ช่องทางรับเงิน" [ref=e13] [cursor=pointer]:
+      - /url: /master/payment-channels.html
+  - main [ref=e14]:
+    - heading "สร้างใบเสนอราคา" [level=1] [ref=e15]
+    - generic [ref=e17]:
+      - generic [ref=e18]:
+        - generic [ref=e19]: ลูกค้า *
+        - combobox [ref=e20]:
+          - option "— เลือกลูกค้า —" [selected]
+          - option "บริษัท ทดสอบไทย จำกัด"
+      - generic [ref=e21]:
+        - generic [ref=e22]: โหมด VAT
+        - combobox [ref=e23]:
+          - option "แยก = ไม่คิด VAT" [selected]
+          - option "รวม VAT"
+      - generic [ref=e24]:
+        - generic [ref=e25]: อัตรา VAT (%)
+        - spinbutton [ref=e26]: "7"
+    - generic [ref=e27]:
+      - heading "รายการสินค้า/บริการ" [level=3] [ref=e28]
+      - table [ref=e29]:
+        - rowgroup [ref=e30]:
+          - row [ref=e31]:
+            - columnheader "รายการ" [ref=e32]
+            - columnheader "จำนวน" [ref=e33]
+            - columnheader "ราคา/หน่วย" [ref=e34]
+            - columnheader "ส่วนลด" [ref=e35]
+            - columnheader "รวม" [ref=e36]
+            - columnheader [ref=e37]
+        - rowgroup [ref=e38]:
+          - row [ref=e39]:
+            - cell [ref=e40]:
+              - combobox "พิมพ์ชื่อ หรือเลือกจากสินค้า" [ref=e41]
+              - button "🖼️ แนบรูป" [ref=e43] [cursor=pointer]
+            - cell [ref=e44]:
+              - spinbutton [ref=e45]: "1"
+            - cell [ref=e46]:
+              - spinbutton [ref=e47]: "0"
+            - cell [ref=e48]:
+              - spinbutton [ref=e49]: "0"
+            - cell "0.00" [ref=e50]
+            - cell [ref=e51]:
+              - button "✕" [ref=e52] [cursor=pointer]
+      - button "+ เพิ่มบรรทัด" [ref=e53] [cursor=pointer]
+    - generic [ref=e54]:
+      - generic [ref=e55]:
+        - generic [ref=e56]: ยอดรวม
+        - generic [ref=e57]: "0.00"
+      - generic [ref=e58]:
+        - generic [ref=e59]: ส่วนลดรวม
+        - generic [ref=e60]: "0.00"
+      - generic [ref=e61]:
+        - generic [ref=e62]: VAT
+        - generic [ref=e63]: ไม่คิด VAT
+      - generic [ref=e64]:
+        - generic [ref=e65]: ยอดสุทธิ
+        - generic [ref=e66]: "0.00"
+    - button "บันทึกใบเสนอราคา" [ref=e68] [cursor=pointer]

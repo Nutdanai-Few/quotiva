@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UX Report — ระบบใบเสนอราคาและบันทึกยอดขายรายวัน</title>
+<style>
+:root{
+  --bg:#f4f6f9;--bg-grad1:#eef2f7;--bg-grad2:#f7f9fc;
+  --card:#ffffff;--card2:#f6f8fb;--ink:#111c28;--muted:#5f6f7e;--faint:#93a2b1;
+  --line:#e4e9f0;--line-strong:#d3dce6;
+  --accent:#0d9488;--accent2:#14b8a6;--accent-soft:#dcf1ee;--accent-ink:#0a5f57;
+  --brand-g1:#0f766e;--brand-g2:#155e75;--brand-g3:#1e3a5f;
+  --good:#12a150;--good-soft:#e4f6ec;--warn:#c47d00;--warn-soft:#fdf1dc;--bad:#dc4646;--bad-soft:#fbe6e6;
+  --shadow-sm:0 1px 2px rgba(17,28,40,.06),0 1px 3px rgba(17,28,40,.04);
+  --shadow-md:0 4px 12px rgba(17,28,40,.07),0 2px 4px rgba(17,28,40,.04);
+  --shadow-lg:0 18px 40px rgba(17,28,40,.12),0 4px 10px rgba(17,28,40,.06);
+  --radius:18px;--radius-sm:12px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0a1017;--bg-grad1:#0c141d;--bg-grad2:#0a1017;
+  --card:#131e2a;--card2:#0f1822;--ink:#e7eef5;--muted:#94a4b4;--faint:#647486;
+  --line:#233242;--line-strong:#2d4054;
+  --accent:#2dd4bf;--accent2:#5eead4;--accent-soft:#0f322e;--accent-ink:#7fe8db;
+  --brand-g1:#0b3d3a;--brand-g2:#0d3a45;--brand-g3:#16263c;
+  --good:#3ec07f;--good-soft:#10301f;--warn:#e0a03a;--warn-soft:#2e2410;--bad:#f0716f;--bad-soft:#331717;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);--shadow-md:0 4px 14px rgba(0,0,0,.45);--shadow-lg:0 20px 44px rgba(0,0,0,.55);
+}}
+:root[data-theme="light"]{
+  --bg:#f4f6f9;--bg-grad1:#eef2f7;--bg-grad2:#f7f9fc;
+  --card:#ffffff;--card2:#f6f8fb;--ink:#111c28;--muted:#5f6f7e;--faint:#93a2b1;
+  --line:#e4e9f0;--line-strong:#d3dce6;
+  --accent:#0d9488;--accent2:#14b8a6;--accent-soft:#dcf1ee;--accent-ink:#0a5f57;
+  --brand-g1:#0f766e;--brand-g2:#155e75;--brand-g3:#1e3a5f;
+  --good:#12a150;--good-soft:#e4f6ec;--warn:#c47d00;--warn-soft:#fdf1dc;--bad:#dc4646;--bad-soft:#fbe6e6;
+  --shadow-sm:0 1px 2px rgba(17,28,40,.06),0 1px 3px rgba(17,28,40,.04);
+  --shadow-md:0 4px 12px rgba(17,28,40,.07),0 2px 4px rgba(17,28,40,.04);
+  --shadow-lg:0 18px 40px rgba(17,28,40,.12),0 4px 10px rgba(17,28,40,.06);
+}
+:root[data-theme="dark"]{
+  --bg:#0a1017;--bg-grad1:#0c141d;--bg-grad2:#0a1017;
+  --card:#131e2a;--card2:#0f1822;--ink:#e7eef5;--muted:#94a4b4;--faint:#647486;
+  --line:#233242;--line-strong:#2d4054;
+  --accent:#2dd4bf;--accent2:#5eead4;--accent-soft:#0f322e;--accent-ink:#7fe8db;
+  --brand-g1:#0b3d3a;--brand-g2:#0d3a45;--brand-g3:#16263c;
+  --good:#3ec07f;--good-soft:#10301f;--warn:#e0a03a;--warn-soft:#2e2410;--bad:#f0716f;--bad-soft:#331717;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);--shadow-md:0 4px 14px rgba(0,0,0,.45);--shadow-lg:0 20px 44px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Thai","Leelawadee UI",Tahoma,sans-serif;
+  line-height:1.6;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1200px 600px at 15% -5%,var(--bg-grad1),transparent 60%),
+    radial-gradient(1000px 500px at 100% 0%,var(--bg-grad2),transparent 55%),
+    var(--bg);
+  background-attachment:fixed;
+}
+::selection{background:var(--accent);color:#fff}
+
+.topbar{position:sticky;top:0;z-index:50;backdrop-filter:saturate(160%) blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1120px;margin:0 auto;padding:11px 22px;display:flex;align-items:center;gap:14px}
+.tb-brand{font-weight:700;letter-spacing:.14em;font-size:12px;color:var(--accent);display:flex;align-items:center;gap:8px}
+.tb-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.tb-nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.tb-nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;padding:6px 11px;border-radius:8px;transition:.16s}
+.tb-nav a:hover{color:var(--ink);background:var(--card2)}
+.theme-btn{border:1px solid var(--line-strong);background:var(--card);color:var(--ink);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:15px;display:inline-flex;align-items:center;justify-content:center;transition:.16s;box-shadow:var(--shadow-sm)}
+.theme-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+@media(max-width:720px){.tb-nav{display:none}}
+
+.wrap{max-width:1120px;margin:0 auto;padding:26px 22px 90px}
+
+.hero{position:relative;overflow:hidden;color:#eef7f5;border-radius:26px;padding:44px 40px;margin-bottom:26px;background:linear-gradient(135deg,var(--brand-g1),var(--brand-g2) 55%,var(--brand-g3));box-shadow:var(--shadow-lg)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 88% -20%,rgba(45,212,191,.35),transparent 60%),radial-gradient(500px 260px at -5% 120%,rgba(94,234,212,.18),transparent 60%);pointer-events:none}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:280px;height:280px;border-radius:50%;border:1.5px solid rgba(255,255,255,.12);box-shadow:0 0 0 40px rgba(255,255,255,.04);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero .brand{font-weight:700;letter-spacing:.16em;font-size:12px;color:#7fe8db;display:inline-flex;align-items:center;gap:9px}
+.hero .brand::before{content:"◆";font-size:9px;opacity:.8}
+.hero h1{margin:.4em 0 .3em;font-size:clamp(26px,4vw,38px);text-wrap:balance;line-height:1.12;font-weight:700}
+.hero .tagline{margin:.2em 0;color:#cfeeea;font-size:15px}
+.hero em{font-style:normal;background:rgba(255,255,255,.14);padding:2px 11px;border-radius:8px;color:#fff;border:1px solid rgba(255,255,255,.14)}
+.hero-badges{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.hero-badge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#e6f7f4;padding:6px 13px;border-radius:30px;backdrop-filter:blur(4px)}
+.hero-badge b{color:#fff;font-weight:600}
+
+.section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px;margin-bottom:20px;box-shadow:var(--shadow-md);scroll-margin-top:70px}
+.sec-head{display:flex;align-items:center;gap:13px;margin-bottom:18px}
+.sec-num{flex:0 0 auto;width:34px;height:34px;border-radius:10px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent-ink)}
+.section h2{margin:0;font-size:21px;font-weight:700;letter-spacing:-.01em}
+.sec-sub-inline{color:var(--muted);font-size:13.5px;margin:-8px 0 16px}
+h4,h5{margin:1em 0 .35em;font-weight:600}
+h4{font-size:15px}h5{font-size:13.5px;color:var(--accent-ink)}
+p{margin:.6em 0}
+.muted{color:var(--muted)}
+.lead{font-size:15.5px}
+.callout{border-left:3px solid var(--warn);background:var(--warn-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0;font-size:14.5px}
+.callout b{color:var(--warn)}
+.callout.ok{border-color:var(--good);background:var(--good-soft)}
+.callout.ok b{color:var(--good)}
+ul{margin:.4em 0;padding-left:4px;list-style:none}
+li{margin:5px 0;padding-left:22px;position:relative}
+li::before{content:"";position:absolute;left:4px;top:.65em;width:6px;height:6px;border-radius:2px;background:var(--accent);transform:rotate(45deg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px 30px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.subcard{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px}
+.subcard h4{margin-top:0;display:flex;align-items:center;gap:8px}
+.subcard h4 .ico{font-size:16px}
+
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--line)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.tbl th{background:var(--card2);font-weight:600;color:var(--muted);font-size:12px;letter-spacing:.03em;text-transform:uppercase}
+.tbl tbody tr{transition:.12s}
+.tbl tbody tr:hover{background:var(--card2)}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl .num{font-weight:700;color:var(--accent);width:1%}
+
+.persona-grid,.rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.persona{border:1px solid var(--line);border-radius:var(--radius-sm);padding:18px;background:linear-gradient(180deg,var(--card),var(--card2));position:relative;overflow:hidden;transition:.18s}
+.persona:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--line-strong)}
+.persona::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.persona-head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.avatar{width:46px;height:46px;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;flex:0 0 auto;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 40%,transparent)}
+.persona-head strong{font-size:16px}
+.tech-meter{font-size:12px;color:var(--muted);margin:8px 0}
+.tech-meter b{color:var(--accent-ink)}
+.rec{border:1px solid var(--line);border-radius:var(--radius-sm);padding:18px;background:var(--card2)}
+.rec h4{margin:.2em 0 .6em}
+.rec-field{margin:12px 0}
+.rec-lbl{display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:5px}
+.rec-field p{margin:0}
+.rec-cta{font-weight:700;color:var(--accent-ink)}
+.rec-why{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted)}
+.rec-states{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rec-states li{margin:0;padding:0;font-size:13px;line-height:1.5}
+.rec-states li::before{display:none}
+.rec-state{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px;margin-right:8px;vertical-align:middle}
+.st-default{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+.st-empty{background:var(--accent-soft);color:var(--accent-ink)}
+.st-loading{background:var(--warn-soft);color:var(--warn)}
+.st-error{background:var(--bad-soft);color:var(--bad)}
+.st-success{background:var(--good-soft);color:var(--good)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
+.chip{background:var(--accent-soft);color:var(--accent-ink);border-radius:20px;padding:2px 10px;font-size:12px}
+
+.badge{border-radius:7px;padding:3px 10px;font-size:12px;font-weight:600;display:inline-block;white-space:nowrap}
+.sev-high{background:var(--bad-soft);color:var(--bad)}
+.sev-med{background:var(--warn-soft);color:var(--warn)}
+.sev-low{background:var(--card2);color:var(--muted)}
+
+.review-top{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.gauge{--val:0;--gc:var(--good);flex:0 0 auto;width:132px;height:132px;border-radius:50%;position:relative;background:conic-gradient(var(--gc) calc(var(--val)*1%),var(--line) 0);display:flex;align-items:center;justify-content:center}
+.gauge::after{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--card)}
+.gauge-inner{position:relative;z-index:1;text-align:center;line-height:1}
+.gauge-val{font-size:38px;font-weight:800}
+.gauge-max{font-size:13px;color:var(--muted);font-weight:500}
+.gauge-label{font-size:11px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.review-summary{flex:1;min-width:240px;font-size:15px}
+.score-good{color:var(--good)}.score-ok{color:var(--warn)}.score-bad{color:var(--bad)}
+.strength-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.strength{display:flex;gap:10px;align-items:flex-start;background:var(--good-soft);border-radius:10px;padding:11px 14px;font-size:14px}
+.strength .ico{color:var(--good);font-weight:700;flex:0 0 auto}
+
+.flow-meta{display:flex;flex-wrap:wrap;gap:16px;font-size:13.5px;color:var(--muted);margin-bottom:14px}
+.flow-meta b{color:var(--ink)}
+.timeline{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+.stage{min-width:180px;flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card2)}
+.stage-emotion{font-size:26px}
+
+/* Low-fi wireframes */
+.wf-flow{display:flex;gap:18px;overflow-x:auto;padding:8px 2px 20px;scroll-snap-type:x proximity}
+.wf-flow::-webkit-scrollbar{height:8px}
+.wf-flow::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px}
+.wf-device{margin:0;min-width:236px;width:236px;flex:0 0 auto;scroll-snap-align:start;border:8px solid var(--ink);border-radius:32px;background:var(--card);box-shadow:var(--shadow-lg);overflow:hidden;transition:.2s}
+.wf-device:hover{transform:translateY(-4px)}
+.wf-appbar{background:var(--ink);color:var(--card);padding:12px 14px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:9px}
+.wf-step-num{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 auto}
+.wf-screen{padding:13px;display:flex;flex-direction:column;gap:10px;min-height:290px;background:var(--card2)}
+.wf-device figcaption{padding:11px 14px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);background:var(--card);line-height:1.45}
+.wf-el{font-size:12px}
+.wf-btn{padding:12px;border-radius:11px;text-align:center;font-weight:600}
+.wf-btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--accent) 35%,transparent)}
+.wf-btn-secondary{background:var(--card);border:1.5px solid var(--accent);color:var(--accent-ink)}
+.wf-input{border:1.5px solid var(--line-strong);border-radius:11px;padding:12px;color:var(--muted);background:var(--card)}
+.wf-scan{border:2px dashed var(--accent);border-radius:11px;padding:14px;background:var(--accent-soft);color:var(--accent-ink);text-align:center;font-weight:600;display:flex;flex-direction:column;gap:6px;align-items:center}
+.wf-scan-icon{letter-spacing:2px;font-size:18px}
+.wf-stepper{display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--line-strong);border-radius:11px;background:var(--card);overflow:hidden}
+.wf-step-btn{background:var(--accent-soft);color:var(--accent-ink);font-weight:800;padding:11px 17px;font-size:16px}
+.wf-step-val{flex:1;text-align:center;color:var(--muted);font-size:11.5px}
+.wf-progress-wrap{background:var(--card);border-radius:11px;padding:10px;border:1px solid var(--line)}
+.wf-progress-label{font-size:11px;color:var(--muted);margin-bottom:5px}
+.wf-progress{height:8px;background:var(--line);border-radius:5px;overflow:hidden}
+.wf-progress-bar{width:62%;height:100%;background:var(--accent)}
+.wf-table{background:var(--card);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.wf-th{background:var(--accent-soft);padding:8px;font-weight:600;color:var(--accent-ink);font-size:11px}
+.wf-tr{height:16px;border-top:1px solid var(--line)}
+.wf-card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px}
+.wf-card-title{font-weight:600;margin-bottom:7px}
+.wf-line{height:8px;background:var(--line);border-radius:4px;margin:6px 0}
+.wf-line.short{width:55%}
+.wf-status{background:var(--good-soft);color:var(--good);border-radius:11px;padding:12px;text-align:center;font-weight:600}
+.wf-photo{border:1.5px dashed var(--line-strong);border-radius:11px;padding:20px;text-align:center;color:var(--muted);background:var(--card)}
+.wf-picker{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--line-strong);border-radius:11px;padding:12px;background:var(--card);color:var(--muted)}
+.wf-caret{color:var(--accent)}
+.wf-block{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--muted)}
+.wf-gen{margin:0;width:100%;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;padding:12px;color:var(--accent-ink);background:var(--accent-soft);display:flex;align-items:center;justify-content:center;gap:7px;transition:.16s;border-top:1px solid var(--line)}
+.wf-gen:hover{background:var(--accent);color:#fff}
+.wf-gen .spark{transition:.3s}
+.wf-gen:hover .spark{transform:rotate(90deg) scale(1.15)}
+.wf-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:2px 0 16px}
+.btn-gen-all{border:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;color:#fff;padding:11px 20px;border-radius:12px;display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 35%,transparent);transition:.18s}
+.btn-gen-all:hover{transform:translateY(-2px);box-shadow:0 10px 22px color-mix(in srgb,var(--accent) 42%,transparent)}
+.wf-actions .hint{font-size:13px;color:var(--muted)}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal.open{display:flex}
+.modal-backdrop{position:absolute;inset:0;background:rgba(6,12,18,.62);backdrop-filter:blur(6px)}
+.modal-panel{position:relative;z-index:1;width:min(940px,100%);max-height:92vh;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;animation:pop .25s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{transform:scale(.94) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.modal-head{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.modal-head .m-ico{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.modal-head h3{margin:0;font-size:17px}
+.modal-head .m-sub{font-size:12.5px;color:var(--muted)}
+.modal-close{margin-left:10px;border:1px solid var(--line-strong);background:var(--card);color:var(--muted);width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:17px;transition:.15s;flex:0 0 auto}
+.modal-close:hover{border-color:var(--bad);color:var(--bad)}
+.view-toggle{margin-left:auto;display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;flex:0 0 auto}
+.view-toggle button{border:none;background:transparent;color:var(--muted);cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:8px;transition:.15s;white-space:nowrap}
+.view-toggle button.active{background:var(--accent);color:#fff}
+.modal-body{padding:22px;overflow-y:auto;background:radial-gradient(600px 300px at 50% -10%,var(--accent-soft),transparent 60%),var(--card2)}
+.modal-nav{display:flex;gap:6px;padding:12px 22px 6px;flex-wrap:wrap;background:var(--card2);overflow-x:auto}
+.modal-nav button{border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:500;padding:7px 12px;border-radius:20px;transition:.15s;white-space:nowrap}
+.modal-nav button:hover{color:var(--ink);border-color:var(--line-strong)}
+.modal-nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gen-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:420px;color:var(--muted)}
+.gen-spinner{width:46px;height:46px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gen-loading .g-title{font-weight:600;color:var(--ink)}
+.gen-steps{font-size:13px;text-align:center;line-height:1.9;min-height:52px}
+.gen-steps .done{color:var(--good)}
+
+/* Hi-fi mockup — the phone screen stays light (like a real screenshot) */
+.hf-stage{display:flex;justify-content:center;animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hf-phone{width:330px;max-width:100%;background:#0d1420;border:9px solid #0b111a;border-radius:40px;overflow:hidden;box-shadow:var(--shadow-lg);font-size:14px;color:#111c28}
+.hf-notch{height:26px;background:#0b111a;display:flex;align-items:center;justify-content:center}
+.hf-notch::after{content:"";width:96px;height:7px;border-radius:5px;background:#1c2836}
+.hf-view{background:#f5f7fa;max-height:600px;overflow-y:auto}
+.hf-view::-webkit-scrollbar{width:0}
+.hf-appbar2{background:linear-gradient(135deg,#0f766e,#155e75);color:#fff;padding:15px 16px;display:flex;align-items:center;gap:10px;font-weight:700}
+.hf-appbar2 .hf-nav{font-size:20px;opacity:.85}
+.hf-appbar2 .hf-scr{flex:1;font-size:15px}
+.hf-appbar2 .hf-idx{font-size:12px;font-weight:500;opacity:.8}
+.hf-body{padding:16px;display:flex;flex-direction:column;gap:12px}
+.hf-cap{padding:11px 16px;font-size:12px;color:#8595a5;border-top:1px solid #e4e9f0;background:#fff}
+.hf-search{display:flex;align-items:center;gap:9px;background:#fff;border-radius:14px;padding:13px 14px;box-shadow:0 4px 14px rgba(15,28,43,.08)}
+.hf-search .hf-ic{font-size:16px}
+.hf-search .hf-ph{color:#8595a5;font-size:13.5px}
+.hf-fieldw{display:flex;flex-direction:column;gap:7px;background:#fff;border:1px solid #e4e9f0;border-radius:13px;padding:12px 14px}
+.hf-flab{font-size:10.5px;color:#8595a5;text-transform:uppercase;letter-spacing:.03em;font-weight:700}
+.hf-fval{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#16202b;font-weight:600}
+.hf-fval .hf-chev{color:#0d9488;font-weight:700}
+.hf-steprow{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid #e4e9f0;border-radius:13px;padding:12px 14px}
+.hf-steprow .hf-flab{flex:1}
+.hf-stepper2{display:flex;align-items:center;border:1px solid #e4e9f0;border-radius:11px;overflow:hidden;flex:0 0 auto}
+.hf-stepper2 .hf-sbtn{background:#e9f6f4;color:#0a5f57;font-weight:800;padding:9px 15px;font-size:16px}
+.hf-stepper2 .hf-sval{min-width:40px;text-align:center;font-size:14px;font-weight:700;color:#16202b}
+.hf-btn{background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff;text-align:center;padding:14px;border-radius:14px;font-weight:700;font-size:15px;box-shadow:0 8px 20px rgba(13,148,136,.35)}
+.hf-btn-ghost{background:#fff;border:1.5px solid #0d9488;color:#0a5f57;text-align:center;padding:13px;border-radius:14px;font-weight:600}
+.hf-prog2{background:#fff;border:1px solid #e4e9f0;border-radius:13px;padding:13px}
+.hf-prog2 .hf-prog-l{font-size:12px;color:#5f6f7e;margin-bottom:7px}
+.hf-prog2 .hf-prog-t{height:8px;background:#eef2f7;border-radius:5px;overflow:hidden}
+.hf-prog2 .hf-prog-t i{display:block;width:64%;height:100%;background:linear-gradient(90deg,#0d9488,#14b8a6)}
+.hf-list{background:#fff;border:1px solid #e4e9f0;border-radius:14px;overflow:hidden}
+.hf-list .hf-list-h{padding:12px 14px;font-weight:700;font-size:13px;color:#16202b;background:#f2fbf9;border-bottom:1px solid #e4e9f0}
+.hf-li{display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid #f0f3f7}
+.hf-li:last-child{border-bottom:none}
+.hf-li .hf-av{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#cbe9e4,#e2f4f0);flex:0 0 auto}
+.hf-li .hf-ll{flex:1;min-width:0}
+.hf-li .hf-chev{color:#b7c2ce;font-size:18px}
+.hf-cl{height:9px;background:#eef2f7;border-radius:5px;margin:7px 0}
+.hf-cl.sm{height:7px;background:#f1f4f8}
+.hf-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#0d9488;margin-bottom:8px}
+.hf-card3{display:flex;gap:12px;background:#fff;border:1px solid #e4e9f0;border-radius:14px;padding:12px;box-shadow:0 3px 10px rgba(15,28,43,.05)}
+.hf-thumb{width:74px;height:74px;border-radius:11px;flex:0 0 auto}
+.hf-cbody{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.hf-tagrow{margin-top:9px}
+.hf-tag2{display:inline-block;background:#e9f6f4;color:#0a5f57;font-size:11px;font-weight:600;padding:4px 10px;border-radius:8px}
+.hf-block3{background:#fff;border:1px solid #e4e9f0;border-radius:13px;padding:14px}
+.hf-filter{background:#fff;border:1px solid #e4e9f0;border-radius:13px;padding:12px 14px}
+.hf-fchips{display:flex;gap:8px;flex-wrap:wrap}
+.hf-fc{background:#f2f5f9;color:#42505f;border-radius:20px;padding:6px 13px;font-size:12.5px}
+.hf-fc.on{background:#0d9488;color:#fff}
+.hf-status2{display:flex;align-items:center;gap:11px;background:#e4f6ec;color:#0f7a3d;border-radius:14px;padding:15px;font-weight:600}
+.hf-status2 .hf-chk{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#12a150,#2dd48a);color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-weight:800}
+.hf-photo2{height:160px;border-radius:14px;display:flex;align-items:flex-end;padding:12px;color:#fff;font-size:12.5px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.hf-scan2{background:#fff;border:1px solid #e4e9f0;border-radius:14px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;color:#42505f;font-size:13px;font-weight:600}
+.hf-scan2 .hf-qr2{width:96px;height:96px;border-radius:12px;background:repeating-linear-gradient(90deg,#16202b 0 5px,transparent 5px 10px),repeating-linear-gradient(0deg,#16202b 0 5px,#fff 5px 10px);background-blend-mode:multiply;border:5px solid #fff;box-shadow:0 0 0 1px #e4e9f0}
+/* Real sample copy inside the mockup */
+.hf-rt{font-size:13.5px;font-weight:600;color:#16202b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hf-rs{font-size:11.5px;color:#8595a5;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hf-ct{font-size:13px;color:#42505f;line-height:1.5}
+.hf-bt{font-size:13px;color:#42505f;line-height:1.5}
+/* Screen-state strip under the mockup content */
+.hf-statebar{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;padding-top:12px;border-top:1px dashed #e4e9f0}
+.hf-state{font-size:10px;font-weight:800;letter-spacing:.02em;padding:3px 9px;border-radius:20px;cursor:default}
+.hf-state.st-default{background:#eef2f7;color:#5f6f7e}
+.hf-state.st-empty{background:#e9f6f4;color:#0a5f57}
+.hf-state.st-loading{background:#fdf1dc;color:#a5670a}
+.hf-state.st-error{background:#fbe6e6;color:#c0392b}
+.hf-state.st-success{background:#e4f6ec;color:#0f7a3d}
+.hf-content .hf-statebar{grid-column:1/-1}
+
+/* Mobile / Desktop view switch */
+.hf-desktop{display:none}
+.modal-body.view-desktop{overflow-x:auto}
+.modal-body.view-desktop .hf-mobile{display:none}
+.modal-body.view-desktop .hf-desktop{display:flex;justify-content:center}
+/* Desktop / PC browser frame */
+.hf-window{min-width:720px;max-width:900px;width:100%;margin:0 auto;background:#fff;border:1px solid #d7dee8;border-radius:14px;overflow:hidden;box-shadow:var(--shadow-lg);color:#111c28;font-size:14px}
+.hf-winbar{display:flex;align-items:center;gap:12px;padding:11px 14px;background:#eef2f7;border-bottom:1px solid #e0e6ee}
+.hf-dots{display:flex;gap:7px;flex:0 0 auto}
+.hf-dots i{width:11px;height:11px;border-radius:50%}
+.hf-dots i:nth-child(1){background:#ff5f57}
+.hf-dots i:nth-child(2){background:#febc2e}
+.hf-dots i:nth-child(3){background:#28c840}
+.hf-url{flex:1;max-width:360px;margin:0 auto;background:#fff;border:1px solid #e0e6ee;border-radius:8px;padding:5px 14px;font-size:12px;color:#8595a5;text-align:center}
+.hf-app{display:grid;grid-template-columns:212px 1fr;min-height:452px}
+.hf-side{background:#0f1c2b;padding:18px 12px;display:flex;flex-direction:column;gap:3px}
+.hf-side .hf-logo{font-weight:800;color:#fff;letter-spacing:.12em;font-size:12px;margin:2px 6px 16px;display:flex;align-items:center;gap:8px}
+.hf-side .hf-logo::before{content:"◆";color:#2dd4bf;font-size:10px}
+.hf-nav-i{padding:10px 12px;border-radius:9px;font-size:13px;color:#93a6b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hf-nav-i.on{background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(13,148,136,.35)}
+.hf-main{background:#f5f7fa;display:flex;flex-direction:column;min-width:0}
+.hf-topbar{display:flex;align-items:center;gap:14px;padding:14px 22px;background:#fff;border-bottom:1px solid #e4e9f0}
+.hf-topbar .hf-h{font-weight:800;font-size:17px;color:#16202b;flex:0 0 auto}
+.hf-topbar .hf-tsearch{flex:1;max-width:320px;background:#f2f5f9;border:1px solid #eaeef4;border-radius:9px;padding:8px 13px;font-size:12.5px;color:#8595a5}
+.hf-topbar .hf-ava{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#0d9488,#14b8a6);margin-left:auto;flex:0 0 auto}
+.hf-content{padding:20px 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+.hf-cell.s2{grid-column:1/-1}
+.hf-cell.s1{grid-column:auto}
+
+/* Data & Setup section */
+.dm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:8px 0 6px}
+.dm-card{border:1px solid var(--line);border-radius:var(--radius-sm);padding:15px 16px;background:var(--card2)}
+.dm-card-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dm-card-h b{font-size:15px}
+.dm-timing{flex:0 0 auto;font-size:11px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);padding:3px 9px;border-radius:20px;white-space:nowrap}
+.dm-purpose{margin:.4em 0 .6em;font-size:13.5px;color:var(--muted)}
+.dm-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:8px}
+.dm-meta b{color:var(--ink)}
+.dm-eg{color:var(--faint)}
+.setup-steps{margin:.4em 0;padding-left:0;list-style:none;counter-reset:st}
+.setup-steps li{margin:7px 0;padding-left:34px;position:relative;counter-increment:st}
+.setup-steps li::before{content:counter(st);position:absolute;left:0;top:-1px;width:23px;height:23px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+/* Flow step preconditions + branches */
+.fs-meta{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.fs-pre{font-size:11.5px;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:2px 7px;align-self:flex-start}
+.fs-branch{font-size:11.5px;color:var(--muted)}
+
+footer{text-align:center;color:var(--faint);font-size:12.5px;margin-top:30px}
+footer .fbrand{color:var(--accent);letter-spacing:.14em;font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="tb-brand"><span class="tb-dot"></span>UXPILOT</div>
+    <nav class="tb-nav">
+      <a href="#s-req">วิเคราะห์</a>
+      <a href="#s-persona">Personas</a>
+      <a href="#s-data">Data &amp; Setup</a>
+      <a href="#s-flow">User Flow</a>
+      <a href="#s-wf">Wireframes</a>
+      <a href="#s-review">UX Review</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" title="สลับธีม" aria-label="สลับธีม">🌗</button>
+  </div>
+</div>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="brand">THINK BEFORE DESIGN</div>
+    <h1>ระบบใบเสนอราคาและบันทึกยอดขายรายวัน</h1>
+    <p class="tagline">รายงาน UX จากโจทย์: <em>ต้องการทำโปรแกรมที่ใช้สำหรับการทำใบเสนอราคาให้แก่ลูกค้าและสามารถทำยอดขายรายวันได้และสรุปข้อมูลได้ รวมถึงมีการบอกว่านี่เป็นรายรับยอดมาเป็นเงินสดหรือเงินโอน ในส่วนของใบเสนอราคาก็ต้องมีชื่อบริษัทด้วย</em></p>
+    <div class="hero-badges">
+      <span class="hero-badge">📄 <b>UX Report</b></span>
+      <span class="hero-badge">🧩 <b>9</b> โมดูล</span>
+      <span class="hero-badge">⭐ คะแนน <b>74/100</b></span>
+      <span class="hero-badge">⚙️ สร้างโดย <b>claude-opus-4-8[1m]</b></span>
+    </div>
+  </header>
+
+  <section class="section" id="s-req">
+    <div class="sec-head"><span class="sec-num">1</span><h2>วิเคราะห์ความต้องการ</h2></div>
+    <p class="lead">โปรแกรมสำหรับธุรกิจขนาดเล็กถึงกลางที่ต้องออกใบเสนอราคาให้ลูกค้าโดยแสดงชื่อบริษัทของผู้ขายอย่างเป็นทางการ พร้อมทั้งบันทึกยอดขายที่เกิดขึ้นในแต่ละวัน ระบุช่องทางรับเงินว่าเป็นเงินสดหรือเงินโอน และสรุปข้อมูลรายรับให้เห็นภาพรวมได้ทันที เพื่อลดงานเอกสารซ้ำซ้อนและช่วยให้เจ้าของกิจการรู้สถานะการเงินของร้านในแต่ละวันโดยไม่ต้องนั่งรวมยอดเองในสมุดหรือ Excel</p>
+    <div class="callout"><b>ปัญหาหลัก:</b> เจ้าของกิจการและพนักงานขายต้องพิมพ์ใบเสนอราคาใหม่ทุกครั้งใน Word/Excel ทำให้ชื่อบริษัท เลขที่เอกสาร และการคำนวณยอดผิดพลาดบ่อย และเมื่อสิ้นวันต้องมานั่งรวมยอดขายจากใบเสร็จกระดาษเพื่อแยกว่าเงินไหนเป็นเงินสดเงินไหนเป็นเงินโอน ทำให้เสียเวลาและกระทบยอดเงินในลิ้นชักไม่ตรง</div>
+    <div class="grid2">
+      <div class="subcard"><h4><span class="ico">🎯</span>เป้าหมาย</h4><ul><li>ออกใบเสนอราคาที่มีชื่อบริษัทและคำนวณยอดรวม/ภาษีอัตโนมัติได้ภายในไม่กี่นาที</li><li>บันทึกยอดขายรายวันพร้อมระบุช่องทางรับเงิน (เงินสด/เงินโอน) ได้ทันทีที่ปิดการขาย</li><li>ดูสรุปรายรับรายวันและช่วงเวลาที่เลือก แยกตามช่องทางการรับเงินได้ในหน้าจอเดียว</li></ul></div>
+      <div class="subcard"><h4><span class="ico">📈</span>ตัวชี้วัดความสำเร็จ</h4><ul><li>เวลาเฉลี่ยในการออกใบเสนอราคาหนึ่งใบลดลงเหลือต่ำกว่า 3 นาที</li><li>ยอดเงินสดในระบบตรงกับเงินจริงในลิ้นชัก 100% เมื่อปิดยอดสิ้นวัน</li><li>เจ้าของกิจการดูสรุปยอดขายรายวันได้ภายใน 10 วินาทีโดยไม่ต้องคำนวณเอง</li><li>ข้อผิดพลาดการคำนวณยอดในเอกสารเหลือ 0 ครั้งต่อเดือน</li></ul></div>
+      <div class="subcard"><h4><span class="ico">👥</span>กลุ่มผู้ใช้</h4><ul><li>เจ้าของกิจการ/ร้านค้าขนาดเล็กถึงกลาง</li><li>พนักงานขายหน้าร้านที่ออกใบเสนอราคาและรับชำระเงิน</li></ul></div>
+      <div class="subcard"><h4><span class="ico">⚡</span>ความต้องการเชิงฟังก์ชัน</h4><ul><li>สร้าง แก้ไข และพิมพ์/ส่งออก PDF ใบเสนอราคาที่แสดงชื่อบริษัท ที่อยู่ เลขประจำตัวผู้เสียภาษี และโลโก้</li><li>เพิ่มรายการสินค้า/บริการหลายบรรทัด ระบุจำนวน ราคาต่อหน่วย ส่วนลด และคำนวณยอดรวมและภาษีมูลค่าเพิ่มอัตโนมัติ</li><li>ออกเลขที่ใบเสนอราคาอัตโนมัติแบบไม่ซ้ำ และมีวันที่ออก/วันหมดอายุ</li><li>บันทึกรายการขายรายวัน โดยระบุจำนวนเงินและช่องทางรับเงินเป็นเงินสดหรือเงินโอน</li><li>แปลงใบเสนอราคาที่ลูกค้าตกลงให้กลายเป็นรายการขายได้</li><li>หน้าสรุปแสดงยอดขายรวมรายวัน/ช่วงเวลา แยกยอดเงินสดกับเงินโอน และจำนวนบิล</li><li>จัดเก็บข้อมูลลูกค้าและสินค้าเพื่อเรียกใช้ซ้ำได้</li></ul></div>
+      <div class="subcard"><h4><span class="ico">🛡️</span>ความต้องการที่ไม่ใช่ฟังก์ชัน</h4><ul><li>ใช้งานได้บนมือถือและเดสก์ท็อป (responsive web) เพราะพนักงานขายอาจกรอกจากหน้าร้านด้วยมือถือ</li><li>รองรับสกุลเงินบาทและรูปแบบภาษาไทย รวมถึงการแสดงตัวเลขหลักพันด้วยเครื่องหมายจุลภาค</li><li>ไฟล์ PDF ใบเสนอราคาต้องแสดงผลถูกต้องเมื่อพิมพ์บนกระดาษ A4</li><li>ข้อมูลยอดขายต้องปลอดภัย เข้าถึงได้เฉพาะผู้มีสิทธิ์ และสำรองข้อมูลได้</li></ul></div>
+      <div class="subcard"><h4><span class="ico">🚫</span>นอกขอบเขต</h4><ul><li>ไม่รวมระบบใบกำกับภาษีเต็มรูปแบบที่ยื่นสรรพากรอัตโนมัติ (e-Tax Invoice)</li><li>ไม่รวมระบบสต๊อก/คลังสินค้าและการตัดสต๊อกอัตโนมัติ</li><li>ไม่รวมการเชื่อมต่อเครื่อง POS หรือลิ้นชักเก็บเงินฮาร์ดแวร์</li><li>ไม่รวมระบบบัญชีแยกประเภทและงบการเงิน</li><li>ไม่รวมการชำระเงินออนไลน์/ตัดบัตรผ่านระบบโดยตรง (บันทึกช่องทางเท่านั้น)</li></ul></div>
+    </div>
+  </section>
+
+  <section class="section" id="s-persona">
+    <div class="sec-head"><span class="sec-num">2</span><h2>Personas</h2></div>
+    <div class="persona-grid">
+      <div class="persona">
+        <div class="persona-head"><span class="avatar">ค</span><div><strong>คุณสมชาย</strong><br><span class="muted">เจ้าของร้านวัสดุก่อสร้างขนาดกลาง · อายุ 45-52</span></div></div>
+        <div class="tech-meter">ทักษะเทคโนโลยี <b>medium</b></div>
+        <h5>เป้าหมาย</h5><ul><li>รู้ว่าวันนี้ขายได้เท่าไร แยกเป็นเงินสดกับเงินโอนเท่าไร โดยไม่ต้องนั่งรวมเอง</li><li>ออกใบเสนอราคาให้ผู้รับเหมาได้เร็วและดูเป็นมืออาชีพมีชื่อบริษัท</li><li>ตรวจว่ายอดเงินสดในลิ้นชักตรงกับที่ระบบบันทึกทุกสิ้นวัน</li></ul>
+        <h5>Pain points</h5><ul><li>ต้องเอาใบเสร็จกระดาษมานั่งรวมยอดตอนเย็น เสียเวลาและผิดบ่อย</li><li>แยกไม่ออกว่าเงินก้อนไหนเป็นเงินโอนเข้าบัญชีแล้ว เงินไหนยังเป็นเงินสด</li><li>พิมพ์ใบเสนอราคาใน Excel แล้วลืมแก้เลขที่เอกสารทำให้ซ้ำกัน</li></ul>
+      </div><div class="persona">
+        <div class="persona-head"><span class="avatar">ค</span><div><strong>คุณแนน</strong><br><span class="muted">พนักงานขายหน้าร้าน · อายุ 24-30</span></div></div>
+        <div class="tech-meter">ทักษะเทคโนโลยี <b>high</b></div>
+        <h5>เป้าหมาย</h5><ul><li>ออกใบเสนอราคาให้ลูกค้าที่ยืนรออยู่ตรงหน้าให้เสร็จไว ๆ</li><li>บันทึกการขายและระบุว่าเก็บเงินสดหรือรับโอนได้ทันทีที่ปิดการขาย</li><li>ไม่ต้องคำนวณยอดรวมและ VAT เองเพื่อลดการคิดเลขผิด</li></ul>
+        <h5>Pain points</h5><ul><li>ลูกค้ารอนานเวลากรอกเอกสารในคอมที่ช้า</li><li>กลัวกรอกยอดเงินหรือช่องทางผิดแล้วโดนเจ้าของต่อว่าตอนปิดยอด</li><li>บางทีต้องออกใบเสนอราคาขณะยืนอยู่หน้าสินค้าไม่ได้อยู่หน้าคอม</li></ul>
+      </div><div class="persona">
+        <div class="persona-head"><span class="avatar">ค</span><div><strong>คุณป้าอ้อย</strong><br><span class="muted">ผู้ช่วยทำบัญชี/ธุรการนอกเวลา · อายุ 50-58</span></div></div>
+        <div class="tech-meter">ทักษะเทคโนโลยี <b>low</b></div>
+        <h5>เป้าหมาย</h5><ul><li>รวบรวมยอดขายแต่ละวันมาลงสมุดบัญชีและกระทบยอดกับบัญชีธนาคาร</li><li>ตรวจว่ารายการเงินโอนตรงกับที่เข้าบัญชีจริง</li><li>ส่งออกข้อมูลสรุปเป็นไฟล์ให้ผู้สอบบัญชีปลายเดือน</li></ul>
+        <h5>Pain points</h5><ul><li>ตัวหนังสือและปุ่มเล็กเกินไปทำให้กดยากและอ่านลำบาก</li><li>ต้องไล่ถามพนักงานว่ารายการไหนเป็นเงินสดเงินโอนเพราะข้อมูลไม่ครบ</li><li>กลัวกดผิดแล้วข้อมูลหายเพราะไม่ค่อยถนัดโปรแกรมใหม่ ๆ</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="s-data">
+    <div class="sec-head"><span class="sec-num">3</span><h2>ข้อมูลที่ต้องเตรียม (Data &amp; Setup)</h2></div>
+    <p class="lead">ก่อนจะออกใบเสนอราคาหรือบันทึกยอดขายได้ ต้องเตรียมข้อมูลบริษัทผู้ขาย (ชื่อ ที่อยู่ เลขผู้เสียภาษี โลโก้) ก่อนเป็นอันดับแรกเพราะจะไปแสดงบนทุกเอกสาร ตามด้วยการตั้งค่าภาษีและรูปแบบเลขที่เอกสาร จากนั้นจึงเตรียมรายการลูกค้าและสินค้า/บริการที่เรียกใช้ซ้ำได้ และกำหนดช่องทางการรับเงิน (เงินสด/เงินโอน) ให้เลือกได้เมื่อบันทึกการขาย</p>
+    <h4>Master data ที่ต้องมีก่อน</h4>
+    <div class="dm-grid"><div class="dm-card">
+      <div class="dm-card-h"><b>Company (บริษัทผู้ขาย)</b><span class="dm-timing">ก่อนเปิดใช้งาน</span></div>
+      <p class="dm-purpose">เป็นข้อมูลผู้ขายที่ต้องแสดงบนหัวใบเสนอราคาทุกใบ ถ้าไม่มีจะออกเอกสารที่ดูเป็นทางการไม่ได้</p>
+      <p class="chips"><span class="chip">ชื่อบริษัท</span><span class="chip">ที่อยู่</span><span class="chip">เลขประจำตัวผู้เสียภาษี</span><span class="chip">เบอร์โทร/อีเมล</span><span class="chip">โลโก้</span></p>
+      <div class="dm-meta"><span>👤 ดูแลโดย: <b>เจ้าของกิจการ</b></span><span class="dm-eg">เช่น บริษัท มุก คอนสตรัคชั่น จำกัด · เลขผู้เสียภาษี 0105561000000, ร้านวัสดุก่อสร้างสมชายเจริญพาณิชย์</span></div>
+    </div><div class="dm-card">
+      <div class="dm-card-h"><b>Customer (ลูกค้า)</b><span class="dm-timing">ผู้ใช้เพิ่มเองได้</span></div>
+      <p class="dm-purpose">ข้อมูลผู้ซื้อที่จะปรากฏบนใบเสนอราคา เพื่อไม่ต้องพิมพ์ชื่อและที่อยู่ลูกค้าใหม่ทุกครั้ง</p>
+      <p class="chips"><span class="chip">ชื่อลูกค้า/บริษัท</span><span class="chip">ที่อยู่</span><span class="chip">ผู้ติดต่อ</span><span class="chip">เบอร์โทร</span><span class="chip">เลขผู้เสียภาษี (ถ้ามี)</span></p>
+      <div class="dm-meta"><span>👤 ดูแลโดย: <b>พนักงานขาย</b></span><span class="dm-eg">เช่น หจก. รับเหมาก่อสร้างรุ่งเรือง · คุณวิชัย 081-234-5678, คุณมานพ (ลูกค้าเงินสดหน้าร้าน)</span></div>
+    </div><div class="dm-card">
+      <div class="dm-card-h"><b>Product/Service (สินค้าหรือบริการ)</b><span class="dm-timing">ดูแลต่อเนื่อง</span></div>
+      <p class="dm-purpose">รายการสินค้า/บริการที่ใช้เติมบรรทัดในใบเสนอราคา พร้อมราคาต่อหน่วยที่ตั้งไว้ ลดการพิมพ์ซ้ำและคิดเลขผิด</p>
+      <p class="chips"><span class="chip">ชื่อรายการ</span><span class="chip">หน่วยนับ</span><span class="chip">ราคาต่อหน่วย</span><span class="chip">อัตราภาษี (มี/ไม่มี VAT)</span></p>
+      <div class="dm-meta"><span>👤 ดูแลโดย: <b>เจ้าของกิจการ</b></span><span class="dm-eg">เช่น ปูนซีเมนต์ถุง 50 กก. · ถุง · 165 บาท, ค่าบริการติดตั้ง · งาน · 1,500 บาท, เหล็กเส้น RB6 · เส้น · 92 บาท</span></div>
+    </div><div class="dm-card">
+      <div class="dm-card-h"><b>Payment Channel (ช่องทางการรับเงิน)</b><span class="dm-timing">ก่อนเปิดใช้งาน</span></div>
+      <p class="dm-purpose">ตัวเลือกช่องทางที่ใช้ระบุเมื่อบันทึกการขาย เป็นตัวจัดกลุ่มยอดเงินสด/เงินโอนในหน้าสรุป</p>
+      <p class="chips"><span class="chip">ชื่อช่องทาง</span><span class="chip">ประเภท (cash/transfer)</span><span class="chip">บัญชีปลายทาง (เฉพาะเงินโอน)</span></p>
+      <div class="dm-meta"><span>👤 ดูแลโดย: <b>เจ้าของกิจการ</b></span><span class="dm-eg">เช่น เงินสด (cash), โอนเข้าบัญชี ธ.กสิกรไทย xxx-x-x1234-x (transfer), พร้อมเพย์ร้าน (transfer)</span></div>
+    </div></div>
+    <h4>การตั้งค่า / Settings</h4>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>ตั้งค่า</th><th>คำอธิบาย</th><th>ดูแลโดย</th><th>ค่าเริ่มต้น</th></tr></thead>
+      <tbody><tr><td><b>อัตราภาษีมูลค่าเพิ่ม (VAT)</b></td><td>อัตราภาษีที่ใช้คำนวณในใบเสนอราคา และรูปแบบการคิด (รวมใน/แยกออก/ไม่คิด)</td><td>เจ้าของกิจการ</td><td>7% แบบแยกออกจากราคา (VAT excluded)</td></tr><tr><td><b>รูปแบบเลขที่เอกสาร</b></td><td>รูปแบบและตัวเลขเริ่มต้นของเลขที่ใบเสนอราคาเพื่อออกอัตโนมัติแบบไม่ซ้ำ</td><td>เจ้าของกิจการ</td><td>QT-{YYYYMM}-{ลำดับ 4 หลัก} เช่น QT-202607-0001</td></tr><tr><td><b>อายุใบเสนอราคา (วันหมดอายุ)</b></td><td>จำนวนวันที่ใบเสนอราคายังมีผลนับจากวันที่ออก</td><td>เจ้าของกิจการ</td><td>30 วัน</td></tr><tr><td><b>สกุลเงินและรูปแบบตัวเลข</b></td><td>สกุลเงินและการแสดงจำนวนเงิน เช่น หลักพันคั่นด้วยจุลภาค ทศนิยม 2 ตำแหน่ง</td><td>เจ้าของกิจการ</td><td>บาท (THB), 1,234.00</td></tr></tbody>
+    </table></div>
+    <h4>ความสัมพันธ์ของข้อมูล</h4><ul><li>Company หนึ่งบริษัทเป็นเจ้าของใบเสนอราคาและรายการขายทั้งหมดในบัญชี</li><li>Quotation หนึ่งใบอ้างอิงถึง Customer หนึ่งราย และมีหลายบรรทัดรายการที่อ้างอิง Product/Service</li><li>Sale (รายการขาย) หนึ่งรายการอาจถูกสร้างจาก Quotation หนึ่งใบ หรือสร้างขึ้นใหม่โดยตรงก็ได้</li><li>Sale หนึ่งรายการอ้างอิงถึง Payment Channel หนึ่งช่องทาง (เงินสดหรือเงินโอน) ซึ่งกำหนดว่ายอดจะถูกจัดกลุ่มไปทางไหนในหน้าสรุป</li><li>Daily Summary เป็นการรวมยอด Sale ทั้งหมดในช่วงเวลาที่เลือก จัดกลุ่มตามประเภทของ Payment Channel</li></ul>
+    <h4>ลำดับการตั้งค่าก่อนเริ่มใช้งาน</h4>
+    <ol class="setup-steps"><li>กรอกข้อมูลบริษัทผู้ขาย (ชื่อ ที่อยู่ เลขผู้เสียภาษี) และอัปโหลดโลโก้</li><li>ตั้งค่าอัตราภาษี รูปแบบเลขที่เอกสาร อายุใบเสนอราคา และสกุลเงิน</li><li>กำหนดช่องทางการรับเงิน อย่างน้อยเงินสด 1 ช่องและเงินโอน 1 ช่อง</li><li>เพิ่มรายการสินค้า/บริการที่ขายบ่อยพร้อมราคาต่อหน่วย (เพิ่มเพิ่มเติมได้ระหว่างใช้งาน)</li><li>เพิ่มลูกค้าประจำ หรือปล่อยให้พนักงานเพิ่มเองตอนออกใบเสนอราคาครั้งแรก</li></ol>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">✦</span><h2>User Journey — คุณสมชาย</h2></div>
+    <p class="sec-sub-inline">คุณสมชายเปลี่ยนจากการออกใบเสนอราคาใน Excel และรวมยอดขายด้วยสมุดมือ มาเริ่มใช้ระบบใหม่ ตั้งแต่ตัดสินใจลองใช้ ตั้งค่าบริษัท ออกใบเสนอราคาให้ผู้รับเหมา บันทึกยอดขายที่รับเป็นเงินสดและเงินโอน จนถึงการปิดยอดสรุปตอนสิ้นวันและดูภาพรวมรายเดือน</p>
+    <div class="timeline">
+      <div class="stage">
+        <div class="stage-emotion">😐</div>
+        <h4>Awareness</h4>
+        <ul><li>บ่นกับเพื่อนร้านข้าง ๆ ว่ารวมยอดสิ้นวันไม่ตรง</li><li>เห็นโฆษณาโปรแกรมใบเสนอราคาและลองค้นหาข้อมูล</li></ul>
+        <p class="muted">ปัญหา: ไม่แน่ใจว่าโปรแกรมจะเหมาะกับร้านเล็ก ๆ หรือซับซ้อนเกินไป, กลัวต้องเสียเวลาเรียนรู้นาน</p>
+      </div><div class="stage">
+        <div class="stage-emotion">😐</div>
+        <h4>Onboarding</h4>
+        <ul><li>สมัครบัญชีและกรอกชื่อบริษัท ที่อยู่ เลขผู้เสียภาษี อัปโหลดโลโก้</li><li>ตั้งค่าภาษีมูลค่าเพิ่มและรูปแบบเลขที่เอกสาร</li></ul>
+        <p class="muted">ปัญหา: ไม่แน่ใจว่าต้องคิด VAT แบบไหน กลัวตั้งผิดแล้วใบเสนอราคาผิดทั้งหมด, การอัปโหลดโลโก้และจัดวางในเอกสารอาจยุ่งยาก</p>
+      </div><div class="stage">
+        <div class="stage-emotion">🙂</div>
+        <h4>ออกใบเสนอราคา</h4>
+        <ul><li>เลือกลูกค้าผู้รับเหมา เพิ่มรายการวัสดุหลายบรรทัด</li><li>ตรวจยอดรวมและ VAT แล้วส่งออก PDF ให้ลูกค้า</li></ul>
+        <p class="muted">ปัญหา: ถ้าสินค้าที่ขายบ่อยไม่มีในรายการต้องพิมพ์ใหม่ทุกครั้ง, กังวลว่าไฟล์ PDF จะแสดงชื่อบริษัทและจัดหน้าสวยพอส่งลูกค้าไหม</p>
+      </div><div class="stage">
+        <div class="stage-emotion">🙂</div>
+        <h4>บันทึกการขายและรับเงิน</h4>
+        <ul><li>แปลงใบเสนอราคาที่ลูกค้าตกลงเป็นรายการขาย</li><li>เลือกช่องทางรับเงินเป็นเงินสดหรือเงินโอนและบันทึก</li></ul>
+        <p class="muted">ปัญหา: ถ้ากดช่องทางผิดจะทำให้ยอดปิดสิ้นวันไม่ตรง, บางบิลลูกค้าจ่ายบางส่วนสดบางส่วนโอน ไม่รู้จะบันทึกยังไง</p>
+      </div><div class="stage">
+        <div class="stage-emotion">😃</div>
+        <h4>ปิดยอดสิ้นวัน</h4>
+        <ul><li>เปิดหน้าสรุปยอดขายของวันนี้ตอนปิดร้าน</li><li>เทียบยอดเงินสดในระบบกับเงินจริงในลิ้นชัก</li></ul>
+        <p class="muted">ปัญหา: ถ้าตัวเลขไม่ตรงต้องไล่หาว่าบิลไหนผิด อาจไม่มีเครื่องมือช่วยหา, ตอนเย็นเหนื่อยแล้ว อยากได้ตัวเลขที่อ่านง่ายไม่ต้องเพ่ง</p>
+      </div><div class="stage">
+        <div class="stage-emotion">🙂</div>
+        <h4>ทบทวนภาพรวม/กลับมาใช้ซ้ำ</h4>
+        <ul><li>ดูสรุปยอดขายรายสัปดาห์และรายเดือน</li><li>ส่งออกข้อมูลให้ผู้ช่วยบัญชีปลายเดือน</li></ul>
+        <p class="muted">ปัญหา: กลัวข้อมูลย้อนหลังหายหรือหาไม่เจอ, ไม่รู้ว่าจะกรองดูเฉพาะเงินโอนหรือเฉพาะช่วงเวลาได้หรือไม่</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="s-flow">
+    <div class="sec-head"><span class="sec-num">4</span><h2>User Flow — ออกใบเสนอราคา ปิดการขาย และปิดยอดสิ้นวัน</h2></div>
+    <div class="flow-meta"><span>👤 ผู้ใช้: <b>คุณสมชาย</b></span><span>🚩 เริ่มที่: <b>เปิดแอปที่หน้าแดชบอร์ด 'ยอดขายวันนี้' จากบุ๊กมาร์กบนเบราว์เซอร์ร้าน หรือไอคอนบนหน้าจอมือถือ</b></span></div>
+    <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>#</th><th>หน้าจอ</th><th>ผู้ใช้ทำ</th><th>ระบบตอบสนอง</th></tr></thead>
+      <tbody>
+      <tr><td class="num">1</td><td>แดชบอร์ดยอดขายวันนี้<div class="fs-meta"><span class="fs-pre">ต้องมีก่อน: ต้องตั้งค่าข้อมูลบริษัทและช่องทางการรับเงินไว้แล้วอย่างน้อยเงินสด 1 ช่องและเงินโอน 1 ช่อง</span><span class="fs-branch">↳ ถ้า ยังไม่ได้ตั้งค่าข้อมูลบริษัท → พาไปหน้าตั้งค่าบริษัทพร้อมข้อความแนะนำให้กรอกก่อนออกเอกสาร</span><span class="fs-branch">↳ ถ้า ยังไม่มียอดขายวันนี้ → แสดง empty state 'วันนี้ยังไม่มีรายการขาย' พร้อมปุ่มสร้างใบเสนอราคา</span></div></td><td>ดูยอดขายรวมของวันนี้และกดปุ่ม 'สร้างใบเสนอราคา'</td><td>แสดงการ์ดยอดขายรวม แยกเงินสด/เงินโอน และจำนวนบิลของวันนี้ทันที พร้อมปุ่มลัดสร้างเอกสาร</td></tr><tr><td class="num">2</td><td>ฟอร์มสร้างใบเสนอราคา<div class="fs-meta"><span class="fs-pre">ต้องมีก่อน: มีข้อมูลบริษัทผู้ขายแล้ว และมีรายการสินค้า/ลูกค้าให้เลือก (หรือเพิ่มใหม่ระหว่างกรอกได้)</span><span class="fs-branch">↳ ถ้า ลูกค้ายังไม่มีในระบบ → เปิดฟอร์มย่อยเพิ่มลูกค้าใหม่แบบ inline แล้วกลับมาที่ฟอร์มเดิม</span><span class="fs-branch">↳ ถ้า สินค้ายังไม่มีในระบบ → ให้พิมพ์ชื่อรายการและราคาเองพร้อมตัวเลือกบันทึกไว้ใช้ครั้งหน้า</span><span class="fs-branch">↳ ถ้า กรอกไม่ครบ เช่น ไม่มีรายการสินค้า → ปิดปุ่มบันทึกและขึ้น inline error ระบุช่องที่ต้องกรอก</span></div></td><td>เลือกลูกค้า เพิ่มรายการสินค้าหลายบรรทัด ระบุจำนวนและราคา/ส่วนลด</td><td>เติมราคาต่อหน่วยจากรายการสินค้าที่บันทึกไว้ คำนวณยอดรวม ส่วนลด และ VAT ให้อัตโนมัติแบบเรียลไทม์ ออกเลขที่เอกสารให้อัตโนมัติ</td></tr><tr><td class="num">3</td><td>ตัวอย่างและส่งออกใบเสนอราคา<div class="fs-meta"><span class="fs-pre">ต้องมีก่อน: ใบเสนอราคาถูกบันทึกและมีเลขที่เอกสารแล้ว</span><span class="fs-branch">↳ ถ้า ต้องแก้ไขก่อนส่ง → กดปุ่มแก้ไขกลับไปที่ฟอร์มสร้างใบเสนอราคาโดยคงข้อมูลเดิม</span></div></td><td>ตรวจตัวอย่างเอกสารที่มีชื่อบริษัทและยอดรวม แล้วกดส่งออก PDF หรือแชร์ให้ลูกค้า</td><td>แสดงตัวอย่างใบเสนอราคาขนาด A4 พร้อมหัวบริษัทและโลโก้ สร้างไฟล์ PDF และให้ลิงก์/ปุ่มแชร์</td></tr><tr><td class="num">4</td><td>ปิดการขายและเลือกช่องทางรับเงิน<div class="fs-meta"><span class="fs-pre">ต้องมีก่อน: มีช่องทางการรับเงินที่ตั้งค่าไว้ทั้งเงินสดและเงินโอน</span><span class="fs-branch">↳ ถ้า ลูกค้าจ่ายบางส่วนสด บางส่วนโอน → เปิดโหมดแบ่งชำระให้กรอกจำนวนเงินแต่ละช่องทางให้รวมเท่ายอดบิล</span><span class="fs-branch">↳ ถ้า ยังไม่เลือกช่องทาง → ปิดปุ่มยืนยันและเน้นให้เลือกช่องทางก่อน</span></div></td><td>เมื่อลูกค้าตกลง กด 'บันทึกเป็นการขาย' แล้วเลือกช่องทางรับเงินเป็นเงินสดหรือเงินโอน</td><td>แปลงใบเสนอราคาเป็นรายการขายโดยคงยอดเดิม บันทึกช่องทางที่เลือก และแสดงข้อความยืนยันสำเร็จ</td></tr><tr><td class="num">5</td><td>สรุปยอดขายและปิดยอดสิ้นวัน<div class="fs-meta"><span class="fs-pre">ต้องมีก่อน: มีรายการขายที่บันทึกช่องทางการรับเงินไว้แล้วในช่วงเวลาที่เลือก</span><span class="fs-branch">↳ ถ้า ยอดเงินสดในระบบไม่ตรงกับลิ้นชัก → กดดูรายการบิลเงินสดทั้งหมดของวันเพื่อไล่หารายการที่ผิด</span><span class="fs-branch">↳ ถ้า เลือกช่วงเวลาที่ไม่มีข้อมูล → แสดง empty state 'ไม่มีรายการขายในช่วงที่เลือก'</span></div></td><td>ตอนปิดร้านเปิดหน้าสรุป ดูยอดเงินสด/เงินโอน และเทียบกับเงินในลิ้นชัก</td><td>แสดงยอดขายรวมของวัน แยกยอดเงินสดและเงินโอนด้วยตัวเลขใหญ่ พร้อมจำนวนบิลและลิงก์ดูรายการทั้งหมด รองรับตัวกรองช่วงเวลาและส่งออกไฟล์</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout ok"><b>สถานะสำเร็จ:</b> คุณสมชายออกใบเสนอราคาที่มีชื่อบริษัทส่งให้ลูกค้าได้ ปิดการขายพร้อมระบุช่องทางรับเงิน และเห็นยอดเงินสด/เงินโอนของวันตรงกับเงินจริงในลิ้นชัก ปิดร้านได้อย่างมั่นใจ</div>
+  </section>
+
+  <section class="section" id="s-wf">
+    <div class="sec-head"><span class="sec-num">✦</span><h2>UI Wireframes — ออกใบเสนอราคา ปิดการขาย และปิดยอดสิ้นวัน</h2></div>
+    <p class="sec-sub-inline">หน้าจอจำลอง (low-fidelity) สร้างอัตโนมัติจาก User Flow เพื่อให้เห็นภาพ UI ก่อนลงมือออกแบบจริง</p>
+    <div class="wf-actions">
+      <button class="btn-gen-all" data-screen="1"><span>✨</span> สร้าง UI ตัวอย่าง</button>
+      <span class="hint">กดที่ปุ่มใต้แต่ละจอ (หรือปุ่มนี้) เพื่อเจน UI คร่าวๆ แบบ hi-fidelity</span>
+    </div>
+    <div class="wf-flow">
+      
+    <figure class="wf-device">
+      <div class="wf-appbar"><span class="wf-step-num">1</span> แดชบอร์ดยอดขายวันนี้</div>
+      <div class="wf-screen">
+        <div class="wf-el wf-card"><div class="wf-card-title">summary card</div><div class="wf-line"></div><div class="wf-line short"></div></div>
+<div class="wf-el wf-btn wf-btn-primary">primary button</div>
+<div class="wf-el wf-block">bottom navigation bar</div>
+<div class="wf-el wf-block">date label</div>
+      </div>
+      <figcaption>ดูยอดขายรวมของวันนี้และกดปุ่ม 'สร้างใบเสนอราคา'</figcaption>
+      <button class="wf-gen" data-screen="1"><span class="spark">✨</span> สร้าง UI</button>
+    </figure>
+
+    <figure class="wf-device">
+      <div class="wf-appbar"><span class="wf-step-num">2</span> ฟอร์มสร้างใบเสนอราคา</div>
+      <div class="wf-screen">
+        <div class="wf-el wf-picker"><span>customer picker</span><span class="wf-caret">▾</span></div>
+<div class="wf-el wf-table"><div class="wf-th">line-item table</div><div class="wf-tr"></div><div class="wf-tr"></div><div class="wf-tr"></div></div>
+<div class="wf-el wf-stepper"><span class="wf-step-btn">−</span><span class="wf-step-val">quantity stepper</span><span class="wf-step-btn">+</span></div>
+<div class="wf-el wf-input"><span>autocomplete input</span></div>
+<div class="wf-el wf-block">running total panel</div>
+<div class="wf-el wf-btn wf-btn-primary">primary button</div>
+      </div>
+      <figcaption>เลือกลูกค้า เพิ่มรายการสินค้าหลายบรรทัด ระบุจำนวนและราคา/ส่วนลด</figcaption>
+      <button class="wf-gen" data-screen="2"><span class="spark">✨</span> สร้าง UI</button>
+    </figure>
+
+    <figure class="wf-device">
+      <div class="wf-appbar"><span class="wf-step-num">3</span> ตัวอย่างและส่งออกใบเสนอราคา</div>
+      <div class="wf-screen">
+        <div class="wf-el wf-block">document preview</div>
+<div class="wf-el wf-btn wf-btn-primary">primary button</div>
+<div class="wf-el wf-btn wf-btn-primary">secondary button</div>
+<div class="wf-el wf-block">share sheet</div>
+      </div>
+      <figcaption>ตรวจตัวอย่างเอกสารที่มีชื่อบริษัทและยอดรวม แล้วกดส่งออก PDF หรือแชร์ให้ลูกค้า</figcaption>
+      <button class="wf-gen" data-screen="3"><span class="spark">✨</span> สร้าง UI</button>
+    </figure>
+
+    <figure class="wf-device">
+      <div class="wf-appbar"><span class="wf-step-num">4</span> ปิดการขายและเลือกช่องทางรับเงิน</div>
+      <div class="wf-screen">
+        <div class="wf-el wf-picker"><span>payment channel selector</span><span class="wf-caret">▾</span></div>
+<div class="wf-el wf-block">segmented control</div>
+<div class="wf-el wf-card"><div class="wf-card-title">amount summary</div><div class="wf-line"></div><div class="wf-line short"></div></div>
+<div class="wf-el wf-btn wf-btn-primary">confirm button</div>
+<div class="wf-el wf-status">✓ toast/snackbar</div>
+      </div>
+      <figcaption>เมื่อลูกค้าตกลง กด 'บันทึกเป็นการขาย' แล้วเลือกช่องทางรับเงินเป็นเงินสดหรือเงินโอน</figcaption>
+      <button class="wf-gen" data-screen="4"><span class="spark">✨</span> สร้าง UI</button>
+    </figure>
+
+    <figure class="wf-device">
+      <div class="wf-appbar"><span class="wf-step-num">5</span> สรุปยอดขายและปิดยอดสิ้นวัน</div>
+      <div class="wf-screen">
+        <div class="wf-el wf-card"><div class="wf-card-title">summary card</div><div class="wf-line"></div><div class="wf-line short"></div></div>
+<div class="wf-el wf-block">breakdown chart</div>
+<div class="wf-el wf-table"><div class="wf-th">data table</div><div class="wf-tr"></div><div class="wf-tr"></div><div class="wf-tr"></div></div>
+<div class="wf-el wf-block">date range filter</div>
+<div class="wf-el wf-btn wf-btn-primary">export button</div>
+      </div>
+      <figcaption>ตอนปิดร้านเปิดหน้าสรุป ดูยอดเงินสด/เงินโอน และเทียบกับเงินในลิ้นชัก</figcaption>
+      <button class="wf-gen" data-screen="5"><span class="spark">✨</span> สร้าง UI</button>
+    </figure>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">✦</span><h2>Edge Cases</h2></div>
+    <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>ประเภท</th><th>สถานการณ์</th><th>โอกาส</th><th>ผลกระทบ</th><th>การรับมือ</th></tr></thead>
+      <tbody>
+      <tr><td>empty</td><td>ผู้ใช้ใหม่เปิดแดชบอร์ดครั้งแรกโดยยังไม่มีใบเสนอราคาหรือยอดขายเลย</td><td>high</td><td>low</td><td>แสดง empty state ที่บอกขั้นตอนถัดไปชัดเจน 'ยังไม่มีรายการขายวันนี้' พร้อมปุ่มหลัก 'สร้างใบเสนอราคาใบแรก' และลิงก์ไปตั้งค่าบริษัทหากยังไม่ได้ตั้ง</td></tr><tr><td>empty</td><td>กรองหน้าสรุปด้วยช่วงวันที่ที่ไม่มีการขาย</td><td>medium</td><td>low</td><td>แสดงข้อความ 'ไม่มีรายการขายในช่วงที่เลือก' พร้อมคงตัวกรองไว้และเสนอปุ่มลัดเปลี่ยนเป็น 'วันนี้' หรือ '7 วันล่าสุด'</td></tr><tr><td>error</td><td>ผู้ใช้กดส่งออก PDF ขณะยังไม่ได้กรอกชื่อบริษัท ทำให้หัวเอกสารว่าง</td><td>medium</td><td>high</td><td>ตรวจก่อนออกเอกสาร หากยังไม่มีข้อมูลบริษัทให้ขึ้น dialog 'ต้องกรอกชื่อบริษัทก่อนออกใบเสนอราคา' พร้อมปุ่มลัดไปหน้าตั้งค่า ไม่ปล่อยให้สร้าง PDF หัวว่าง</td></tr><tr><td>error</td><td>การสร้างไฟล์ PDF ล้มเหลวเพราะเซิร์ฟเวอร์มีปัญหาชั่วคราว</td><td>low</td><td>medium</td><td>แสดงข้อความผิดพลาดพร้อมปุ่ม 'ลองใหม่' และคงข้อมูลใบเสนอราคาไว้ครบ ไม่ให้ผู้ใช้ต้องกรอกใหม่</td></tr><tr><td>boundary</td><td>ใบเสนอราคามีรายการสินค้ามากกว่า 50 บรรทัด และมีชื่อสินค้ายาวมาก</td><td>low</td><td>medium</td><td>ตารางรายการเลื่อนได้พร้อมหัวตารางตรึงและแถบยอดรวมตรึงด้านล่าง ชื่อยาวตัดขึ้นบรรทัดใหม่ในเอกสาร PDF และแบ่งหน้า A4 อัตโนมัติ</td></tr><tr><td>boundary</td><td>บันทึกยอดขายเป็นจำนวนเงิน 0 บาทหรือใส่ส่วนลดมากกว่ายอดรวมจนติดลบ</td><td>low</td><td>medium</td><td>ตรวจสอบค่าและไม่ให้ยอดสุทธิติดลบ ขึ้น inline error 'ส่วนลดมากกว่ายอดรวม' และปิดปุ่มบันทึกจนกว่าจะแก้</td></tr><tr><td>concurrency</td><td>พนักงานกดปุ่ม 'บันทึกเป็นการขาย' สองครั้งเร็ว ๆ หรือสองเครื่องแปลงใบเดียวกันพร้อมกัน</td><td>medium</td><td>high</td><td>ปิดปุ่มทันทีหลังกดครั้งแรกและแสดงสถานะกำลังบันทึก ใช้การล็อกฝั่งเซิร์ฟเวอร์กันสร้างรายการขายซ้ำจากใบเสนอราคาเดียวกัน ถ้าซ้ำให้แจ้ง 'ใบนี้ถูกปิดการขายแล้ว'</td></tr><tr><td>concurrency</td><td>เจ้าของแก้ราคาสินค้าใน master ขณะพนักงานกำลังกรอกใบเสนอราคาที่ใช้สินค้านั้น</td><td>low</td><td>medium</td><td>ยึดราคาที่ถูกดึงเข้ามาในใบเสนอราคาตอนเพิ่มบรรทัดเป็นสำเนา ณ เวลานั้น ไม่เปลี่ยนย้อนหลัง และแจ้งเตือนเบา ๆ หากราคา master เปลี่ยนไป</td></tr><tr><td>network</td><td>พนักงานกำลังบันทึกการขายด้วยมือถือแล้วสัญญาณเน็ตหลุดกลางคัน</td><td>high</td><td>high</td><td>เก็บฟอร์มไว้ในเครื่องและแสดงแถบ 'ออฟไลน์ - จะบันทึกเมื่อกลับมาออนไลน์' พร้อม sync อัตโนมัติเมื่อเชื่อมต่อได้ ไม่ทำข้อมูลหาย</td></tr><tr><td>permission</td><td>พนักงานขายพยายามเปิดหน้าสรุปยอดหรือส่งออกข้อมูลที่ควรเป็นสิทธิ์ของเจ้าของ</td><td>medium</td><td>medium</td><td>ซ่อนเมนูที่ไม่มีสิทธิ์ออกจากแถบนำทาง และหากเข้าถึงลิงก์ตรงให้แสดง 'คุณไม่มีสิทธิ์ดูข้อมูลสรุปยอด กรุณาติดต่อเจ้าของร้าน'</td></tr><tr><td>accessibility</td><td>คุณป้าอ้อยใช้โน้ตบุ๊กและมองปุ่มเลือกช่องทางเงินสด/เงินโอนที่เล็กและสีอ่อนไม่ชัด</td><td>high</td><td>medium</td><td>ทำปุ่มเลือกช่องทางให้ใหญ่อย่างน้อย 44x44px มี label ข้อความไม่พึ่งสีอย่างเดียว คอนทราสต์ผ่าน WCAG 2.2 1.4.3 และรองรับการปรับขนาดตัวอักษรของระบบ</td></tr><tr><td>accessibility</td><td>ผู้ใช้กรอกใบเสนอราคาทั้งหมดด้วยคีย์บอร์ดโดยไม่ใช้เมาส์</td><td>medium</td><td>medium</td><td>ลำดับโฟกัสเรียงตามการอ่านจากบนลงล่าง เพิ่มบรรทัดรายการด้วย Enter/ปุ่มที่โฟกัสได้ และประกาศยอดรวมที่อัปเดตผ่าน aria-live ให้ screen reader รับรู้</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">✦</span><h2>Persona Simulation — คุณสมชาย</h2></div>
+    <div class="callout"><b>ความเสี่ยงเลิกใช้กลางทาง:</b> low</div>
+    <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>หน้าจอ</th><th>ปฏิกิริยา</th><th>อุปสรรค</th></tr></thead>
+      <tbody>
+      <tr><td>แดชบอร์ดยอดขายวันนี้</td><td>เปิดมาก็เห็นยอดวันนี้เลย ดีนะ ไม่ต้องกดหาหลายที่ ปุ่มสร้างใบเสนอราคาอยู่ตรงเห็นชัดดี แต่ตอนเช้าที่ยังไม่มีขายมันขึ้นเลข 0 ตัวใหญ่ ๆ ก็แอบเงียบ ๆ หน่อย</td><td>🟡 เล็กน้อย</td></tr><tr><td>ฟอร์มสร้างใบเสนอราคา</td><td>พิมพ์ชื่อสินค้าแล้วมันเด้งราคาขึ้นให้เลย ไม่ต้องกดเครื่องคิดเลข ยอดรวมกับ VAT ขึ้นให้อัตโนมัติ ชอบมาก แต่ลูกค้ารายใหม่ที่ยังไม่มีในระบบ ตอนแรกงงว่าจะเพิ่มตรงไหน พอเจอปุ่มเพิ่มลูกค้าก็โอเค</td><td>🟡 เล็กน้อย</td></tr><tr><td>ตัวอย่างและส่งออกใบเสนอราคา</td><td>เห็นตัวอย่างมีชื่อบริษัทกับโลโก้ขึ้นหัวสวยดี ดูเป็นทางการ ส่งลูกค้าได้ไม่อาย กดส่งออก PDF ก็ได้ไฟล์เลย อันนี้ประทับใจ</td><td>✅ ไม่มี</td></tr><tr><td>ปิดการขายและเลือกช่องทางรับเงิน</td><td>พอลูกค้าตกลง กดปิดการขายทีเดียวจากใบเสนอราคาเลย ไม่ต้องกรอกใหม่ ปุ่มเงินสด/เงินโอนใหญ่ดี กดง่าย แต่มีบิลนึงลูกค้าจ่ายสดครึ่งโอนครึ่ง ต้องหาโหมดแบ่งชำระอยู่พักนึงกว่าจะเจอ</td><td>🟡 เล็กน้อย</td></tr><tr><td>สรุปยอดขายและปิดยอดสิ้นวัน</td><td>ตอนเย็นเปิดมาเห็นยอดเงินสดเท่านี้ เงินโอนเท่านี้ ตัวเลขใหญ่อ่านง่าย เทียบกับลิ้นชักได้เลย วันนี้ตรงพอดีสบายใจ ถ้าไม่ตรงกดดูรายการบิลเงินสดทั้งหมดได้ด้วย ครบตามที่อยากได้</td><td>✅ ไม่มี</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="muted">โดยรวมลื่นและตอบโจทย์สิ่งที่คุณสมชายอยากได้ที่สุดคือเห็นยอดเงินสด/เงินโอนแยกชัดตอนปิดยอด และออกใบเสนอราคาที่มีชื่อบริษัทได้เร็ว จุดสะดุดเป็นเรื่องเล็กน้อยคือ empty state ตอนเช้าที่ดูเงียบ การหาปุ่มเพิ่มลูกค้าใหม่ และตำแหน่งโหมดแบ่งชำระที่ยังหาไม่เจอทันที ซึ่งแก้ได้ด้วยการจัดวางที่ชัดขึ้น ความเสี่ยงเลิกใช้กลางทางต่ำ</p>
+  </section>
+
+  <section class="section" id="s-review">
+    <div class="sec-head"><span class="sec-num">5</span><h2>UX Review</h2></div>
+    <div class="review-top">
+      <div class="gauge" style="--val:74;--gc:var(--warn)">
+        <div class="gauge-inner">
+          <div class="gauge-val score-ok">74</div>
+          <div class="gauge-max">/ 100</div>
+          <div class="gauge-label">UX Score</div>
+        </div>
+      </div>
+      <p class="review-summary">โฟลว์ตอบโจทย์งานหลักได้ดี ตั้งแต่ออกใบเสนอราคาที่มีชื่อบริษัท ปิดการขายพร้อมระบุช่องทางรับเงิน จนถึงหน้าสรุปที่แยกเงินสด/เงินโอนอย่างชัดเจน มีการวางปุ่มหลักและ empty state ที่คิดมา แต่ยังมีช่องว่างที่ต้องแก้ก่อนสร้างจริง โดยเฉพาะการป้องกันการเลือกช่องทางรับเงินผิด (ซึ่งเป็นหัวใจของความถูกต้องของยอดปิดวัน) การเข้าถึงของผู้ใช้สูงวัยอย่างคุณป้าอ้อย และการค้นพบฟีเจอร์แบ่งชำระหลายช่องทาง จึงให้คะแนนระดับ 'ใช้ได้แต่มีจุดต้องปรับจริง'</p>
+    </div>
+    <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>ระดับ</th><th>Framework</th><th>ตำแหน่ง</th><th>ปัญหา</th><th>คำแนะนำ</th></tr></thead>
+      <tbody>
+      <tr><td><span class="badge sev-high">สูง</span></td><td>Nielsen #5 Error Prevention</td><td>หน้าจอ 'ปิดการขายและเลือกช่องทางรับเงิน'</td><td>การเลือกช่องทางรับเงิน (เงินสด/เงินโอน) เป็นตัวกำหนดความถูกต้องของยอดปิดวันทั้งหมด แต่โฟลว์ยังไม่มีขั้นยืนยันหรือค่าเริ่มต้นที่ปลอดภัย หากพนักงานกดผิดช่องจะทำให้ยอดเงินสดไม่ตรงลิ้นชักโดยไม่มีอะไรทัก ซึ่งตรงกับ pain point หลักของคุณสมชาย</td><td>บังคับให้เลือกช่องทางก่อนปุ่มยืนยันจึงจะทำงาน แสดงสรุปยืนยัน 'รับเป็นเงินสด 3,210 บาท' ตัวใหญ่ก่อนบันทึก และหลังบันทึกให้ toast มีปุ่ม 'แก้ช่องทาง' ภายในเวลาสั้น ๆ เพื่อกู้คืนความผิดพลาดได้ทันที</td></tr><tr><td><span class="badge sev-high">สูง</span></td><td>WCAG 2.2 2.5.5 Target Size (Minimum) + Fitts's Law</td><td>หน้าจอ 'ฟอร์มสร้างใบเสนอราคา' (ปุ่มในแถวตาราง) และ 'ปิดการขายและเลือกช่องทางรับเงิน'</td><td>ปุ่มการทำงานในตารางรายการสินค้าและปุ่มเลือกช่องทางรับเงินมีโอกาสเล็กเกินไป ทำให้คุณป้าอ้อย (techSavviness ต่ำ) และการใช้งานบนมือถือของคุณแนนกดพลาดง่าย โดยเฉพาะปุ่มลบบรรทัดที่อยู่ติดปุ่มแก้ไข</td><td>กำหนดขนาดเป้าหมายกดขั้นต่ำ 44x44px เพิ่มระยะห่างระหว่างปุ่มลบกับปุ่มแก้ไข และทำปุ่มเลือกช่องทางเป็น segmented control ขนาดใหญ่เต็มความกว้าง วางปุ่มยืนยันหลักไว้ในระยะนิ้วโป้งด้านล่างจอมือถือ</td></tr><tr><td><span class="badge sev-med">กลาง</span></td><td>WCAG 2.2 1.4.3 Contrast (Minimum) + 1.4.1 Use of Color</td><td>หน้าจอ 'สรุปยอดขายและปิดยอดสิ้นวัน' และ 'แดชบอร์ดยอดขายวันนี้'</td><td>หน้าสรุปแยกเงินสด/เงินโอนและสถานะต่าง ๆ มีแนวโน้มสื่อด้วยสีเป็นหลัก (เขียว/น้ำเงิน) และใช้ตัวเลขสีเทาอ่อน ผู้ใช้สูงวัยหรือตาสู้แสงเย็นไม่ไหวจะแยกยาก และผู้ที่ตาบอดสีจะแยกช่องทางไม่ออก</td><td>ให้ทุกยอดมี label ข้อความกำกับ ('เงินสด'/'เงินโอน') ไม่พึ่งสีอย่างเดียว ใช้คอนทราสต์อย่างน้อย 4.5:1 สำหรับตัวเลข และเพิ่มไอคอน/รูปแบบต่างกันในกราฟแยกช่องทาง</td></tr><tr><td><span class="badge sev-med">กลาง</span></td><td>Nielsen #7 Flexibility and Efficiency of Use</td><td>หน้าจอ 'ปิดการขายและเลือกช่องทางรับเงิน'</td><td>โหมดแบ่งชำระ (จ่ายสดบางส่วน โอนบางส่วน) ถูกซ่อนจนคุณสมชายต้องหาอยู่นาน ทั้งที่เป็นกรณีที่เกิดขึ้นจริงในร้านวัสดุก่อสร้าง การซ่อนลึกทำให้ผู้ใช้เลี่ยงไปบันทึกช่องทางเดียวแบบผิด ๆ</td><td>ทำตัวเลือก 'แบ่งชำระหลายช่องทาง' ให้เห็นในระดับเดียวกับเงินสด/เงินโอน และเมื่อเลือกให้กรอกจำนวนแต่ละช่องทางพร้อมแสดงยอดคงเหลือที่ยังไม่ครบแบบเรียลไทม์</td></tr><tr><td><span class="badge sev-med">กลาง</span></td><td>Nielsen #1 Visibility of System Status + Doherty Threshold</td><td>หน้าจอ 'ตัวอย่างและส่งออกใบเสนอราคา' และ 'ปิดการขายและเลือกช่องทางรับเงิน'</td><td>ขั้นตอนหนัก เช่น สร้าง PDF และบันทึกการขาย อาจใช้เวลาเกิน 400ms แต่โฟลว์ยังไม่ระบุสถานะระหว่างรอ ทำให้ผู้ใช้ไม่แน่ใจว่ากดสำเร็จหรือควรกดซ้ำ (เชื่อมโยงกับความเสี่ยงบันทึกซ้ำใน edge case)</td><td>แสดง skeleton/สถานะ 'กำลังสร้างเอกสาร...' และปิดปุ่มพร้อม spinner ระหว่างบันทึก ใช้ optimistic UI เมื่อปลอดภัย และประกาศผลผ่าน aria-live (WCAG 2.2 4.1.3) เพื่อยืนยันว่าสำเร็จ</td></tr><tr><td><span class="badge sev-low">ต่ำ</span></td><td>Nielsen #2 Match Between System and the Real World</td><td>หน้าจอ 'ปิดการขายและเลือกช่องทางรับเงิน'</td><td>คำว่า 'แปลงใบเสนอราคาเป็นรายการขาย' เป็นภาษาระบบมากกว่าภาษาที่เจ้าของร้านใช้จริง ('ปิดการขาย'/'ลูกค้าตกลงซื้อ') อาจทำให้ผู้ใช้ลังเลว่าปุ่มนี้ทำอะไร</td><td>ใช้ถ้อยคำจากงานจริง เช่น ปุ่ม 'ลูกค้าตกลงซื้อ - บันทึกการขาย' และคำอธิบายสั้นใต้ปุ่มว่ายอดจะถูกนำไปรวมในสรุปรายวัน</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h4>จุดแข็ง</h4>
+    <div class="strength-list">
+      <div class="strength"><span class="ico">✓</span><span>หน้าสรุปปิดวันแยกยอดเงินสด/เงินโอนด้วยตัวเลขใหญ่ ตรงกับเป้าหมายหลักของคุณสมชายที่ต้องกระทบยอดลิ้นชักได้เร็ว</span></div><div class="strength"><span class="ico">✓</span><span>การแปลงจากใบเสนอราคาเป็นรายการขายในคลิกเดียวลดการกรอกซ้ำ สอดคล้องกับ WCAG 2.2 3.3.7 Redundant Entry</span></div><div class="strength"><span class="ico">✓</span><span>คำนวณยอดรวมและ VAT อัตโนมัติแบบเรียลไทม์ช่วยลดข้อผิดพลาดการคิดเลขซึ่งเป็น pain point ของทั้งเจ้าของและพนักงาน</span></div><div class="strength"><span class="ico">✓</span><span>มีการออกแบบ empty state และ decision points สำหรับกรณีข้อมูลไม่ครบไว้ตั้งแต่ต้น ไม่ใช่แค่ happy path</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><span class="sec-num">✦</span><h2>UI Recommendations</h2></div>
+    <div class="rec-grid"><div class="rec">
+    <h4>แดชบอร์ดยอดขายวันนี้ — Dashboard with hero summary cards and a persistent primary action</h4>
+    <div class="rec-field"><span class="rec-lbl">เลย์เอาต์</span><p>บนสุดเป็นแถบวันที่และชื่อร้าน ถัดมาเป็นการ์ดฮีโร่ยอดขายรวมของวันตัวเลขใหญ่ ใต้ลงมาแบ่งเป็นสองการ์ดคู่ 'เงินสด' และ 'เงินโอน' พร้อมจำนวนบิล ปุ่มหลัก 'สร้างใบเสนอราคา' ตรึงเป็น FAB มุมล่างขวาบนมือถือ และเป็นปุ่มเด่นมุมขวาบนบนเดสก์ท็อป ล่างสุดเป็นแถบนำทาง</p></div>
+    <div class="rec-field"><span class="rec-lbl">แอ็กชันหลัก</span><p class="rec-cta">▸ สร้างใบเสนอราคา</p></div>
+    <p class="chips"><span class="chip">hero summary card</span><span class="chip">dual breakdown cards</span><span class="chip">floating action button</span><span class="chip">bottom navigation bar</span><span class="chip">date chip</span></p>
+    <div class="rec-field"><span class="rec-lbl">ตัวอย่างเนื้อหา</span><ul><li>ยอดขายวันนี้ · 30 ก.ค. 2569</li><li>รวมทั้งหมด ฿24,780 · 12 บิล</li><li>เงินสด ฿9,350 · 7 บิล</li><li>เงินโอน ฿15,430 · 5 บิล</li><li>empty: วันนี้ยังไม่มีรายการขาย เริ่มด้วยการสร้างใบเสนอราคาใบแรก</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">สถานะหน้าจอ</span><ul class="rec-states"><li><span class="rec-state st-default">ปกติ</span>แสดงยอดรวมและการ์ดเงินสด/เงินโอนของวันนี้พร้อมจำนวนบิล กดการ์ดเพื่อดูรายการแยกช่องทางได้</li><li><span class="rec-state st-empty">ว่างเปล่า</span>เช้าที่ยังไม่มีการขาย แสดงข้อความชวนสร้างใบเสนอราคาใบแรกและปุ่มหลัก แทนที่จะโชว์เลข 0 เฉย ๆ</li><li><span class="rec-state st-loading">กำลังโหลด</span>แสดง skeleton รูปการ์ดขณะดึงยอดสรุป ไม่ค้างหน้าจอว่าง</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">การเข้าถึง (a11y)</span><ul><li>ตัวเลขยอดใช้คอนทราสต์ ≥4.5:1 และมี label ข้อความ 'เงินสด'/'เงินโอน' กำกับไม่พึ่งสี</li><li>FAB ขนาด ≥44x44px และมี accessible name 'สร้างใบเสนอราคา'</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">Responsive</span><p>มือถือ: การ์ดเรียงแนวตั้ง FAB ลอยมุมล่างขวาในระยะนิ้วโป้ง แถบนำทางล่าง / เดสก์ท็อป: การ์ดเรียงแนวนอนเป็นแถว ปุ่มหลักอยู่มุมขวาบน แถบนำทางกลายเป็น rail ด้านซ้าย</p></div>
+    <p class="rec-why">ใช้รูปแบบแดชบอร์ดการ์ดสรุปตาม Material 3 ที่ผู้ใช้คุ้น (Jakob's Law) ตอบเป้าหมายคุณสมชายที่ต้องการเห็นยอดเงินสด/เงินโอนทันทีที่เปิด และแก้ finding เรื่องสีด้วย label ข้อความกำกับ empty state แก้ friction ที่พบในการจำลอง</p>
+  </div><div class="rec">
+    <h4>ฟอร์มสร้างใบเสนอราคา — Line-item editor with sticky running-total bar</h4>
+    <div class="rec-field"><span class="rec-lbl">เลย์เอาต์</span><p>บนสุดเป็นตัวเลือกลูกค้าและเลขที่เอกสารอัตโนมัติ กลางเป็นตารางรายการสินค้าที่เพิ่มบรรทัดได้พร้อม autocomplete ชื่อสินค้าและ stepper จำนวน ด้านล่างตรึงแถบสรุปยอด (ยอดก่อนภาษี ส่วนลด VAT ยอดสุทธิ) พร้อมปุ่มหลัก 'บันทึกและดูตัวอย่าง'</p></div>
+    <div class="rec-field"><span class="rec-lbl">แอ็กชันหลัก</span><p class="rec-cta">▸ บันทึกและดูตัวอย่าง</p></div>
+    <p class="chips"><span class="chip">customer picker</span><span class="chip">editable line-item table</span><span class="chip">autocomplete input</span><span class="chip">quantity stepper</span><span class="chip">sticky total bar</span><span class="chip">add-line button</span><span class="chip">primary button</span></p>
+    <div class="rec-field"><span class="rec-lbl">ตัวอย่างเนื้อหา</span><ul><li>ลูกค้า: หจก. รับเหมาก่อสร้างรุ่งเรือง (คุณวิชัย)</li><li>เลขที่ QT-202607-0042 · ออก 30 ก.ค. 2569 · หมดอายุ 29 ส.ค. 2569</li><li>ปูนซีเมนต์ถุง 50 กก. × 40 ถุง × ฿165 = ฿6,600</li><li>เหล็กเส้น RB6 × 100 เส้น × ฿92 = ฿9,200</li><li>ยอดก่อนภาษี ฿15,800 · VAT 7% ฿1,106 · ยอดสุทธิ ฿16,906</li><li>+ เพิ่มลูกค้าใหม่ / + เพิ่มสินค้าใหม่</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">สถานะหน้าจอ</span><ul class="rec-states"><li><span class="rec-state st-default">ปกติ</span>ตารางมีอย่างน้อยหนึ่งบรรทัดว่างให้เริ่มพิมพ์ แถบยอดรวมอัปเดตทุกครั้งที่แก้จำนวนหรือราคา</li><li><span class="rec-state st-empty">ว่างเปล่า</span>ยังไม่มีบรรทัดรายการ ปุ่ม 'บันทึก' ถูกปิดพร้อมข้อความชี้ว่าต้องเพิ่มอย่างน้อยหนึ่งรายการ</li><li><span class="rec-state st-error">ผิดพลาด</span>inline error ใต้ช่องที่ผิด เช่น ส่วนลดมากกว่ายอดรวม หรือยังไม่เลือกลูกค้า พร้อมชี้ช่องที่ต้องแก้</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">การเข้าถึง (a11y)</span><ul><li>ปุ่มลบ/แก้ในแถวขนาด ≥44x44px และเว้นระยะห่างกันเพื่อกันกดพลาด (WCAG 2.2 2.5.5)</li><li>ยอดรวมที่อัปเดตประกาศผ่าน aria-live เพื่อ screen reader และผู้กรอกด้วยคีย์บอร์ด</li><li>ลำดับโฟกัสไล่จากลูกค้า → รายการ → ยอดรวม → ปุ่มบันทึก</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">Responsive</span><p>มือถือ: แต่ละรายการเป็นการ์ดแนวตั้งแทนตารางกว้าง แถบยอดรวมตรึงเหนือแป้นพิมพ์ / เดสก์ท็อป: ตารางเต็มความกว้างหลายคอลัมน์ แถบยอดรวมตรึงด้านล่างขวา</p></div>
+    <p class="rec-why">รูปแบบ line-item editor เป็นสิ่งที่ผู้ใช้เอกสารการเงินคุ้นเคย (Jakob's Law) การเติมราคาอัตโนมัติและคำนวณเรียลไทม์ลดข้อผิดพลาด (Nielsen #5) แก้ finding เรื่องขนาดปุ่มในแถวและ aria-live ตามที่รีวิวชี้</p>
+  </div><div class="rec">
+    <h4>ตัวอย่างและส่งออกใบเสนอราคา — Document preview with action toolbar</h4>
+    <div class="rec-field"><span class="rec-lbl">เลย์เอาต์</span><p>กลางจอเป็นตัวอย่างเอกสาร A4 ที่มีหัวบริษัท โลโก้ ที่อยู่ เลขผู้เสียภาษี และตารางรายการ ด้านบน/ล่างเป็นแถบเครื่องมือ 'ส่งออก PDF' (ปุ่มหลัก) 'แชร์' และ 'แก้ไข' (ปุ่มรอง)</p></div>
+    <div class="rec-field"><span class="rec-lbl">แอ็กชันหลัก</span><p class="rec-cta">▸ ส่งออก PDF</p></div>
+    <p class="chips"><span class="chip">A4 document preview</span><span class="chip">action toolbar</span><span class="chip">primary button</span><span class="chip">secondary button</span><span class="chip">share sheet</span></p>
+    <div class="rec-field"><span class="rec-lbl">ตัวอย่างเนื้อหา</span><ul><li>บริษัท มุก คอนสตรัคชั่น จำกัด</li><li>123 ถ.สุขุมวิท เขตวัฒนา กทม. 10110 · เลขผู้เสียภาษี 0105561000000</li><li>ใบเสนอราคา QT-202607-0042</li><li>เรียน หจก. รับเหมาก่อสร้างรุ่งเรือง</li><li>ยอดสุทธิ ฿16,906 · ยืนราคาถึง 29 ส.ค. 2569</li><li>loading: กำลังสร้างไฟล์ PDF...</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">สถานะหน้าจอ</span><ul class="rec-states"><li><span class="rec-state st-default">ปกติ</span>แสดงตัวอย่างเอกสารครบพร้อมหัวบริษัท ผู้ใช้ตรวจแล้วกดส่งออกหรือแชร์ได้</li><li><span class="rec-state st-loading">กำลังโหลด</span>แสดงสถานะ 'กำลังสร้างไฟล์ PDF...' และปิดปุ่มส่งออกกัน double submit</li><li><span class="rec-state st-error">ผิดพลาด</span>สร้าง PDF ไม่สำเร็จ แสดงข้อความสาเหตุแบบเข้าใจง่ายพร้อมปุ่ม 'ลองใหม่' โดยคงข้อมูลเอกสารไว้ครบ</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">การเข้าถึง (a11y)</span><ul><li>ปุ่มเครื่องมือมี label ข้อความไม่ใช่ไอคอนล้วน และมี text alternative (WCAG 2.2 1.1.1)</li><li>สถานะกำลังสร้าง/สำเร็จประกาศผ่าน aria-live (WCAG 2.2 4.1.3)</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">Responsive</span><p>มือถือ: เอกสารย่อพอดีจอ เลื่อนดูได้ แถบเครื่องมือตรึงด้านล่าง แชร์ผ่าน share sheet ของระบบ / เดสก์ท็อป: เอกสารขนาดเต็มกลางจอ แถบเครื่องมือด้านบน</p></div>
+    <p class="rec-why">การให้เห็นตัวอย่างก่อนส่งเพิ่มความมั่นใจ (Nielsen #1) และตรงกับความประทับใจในการจำลองว่าเอกสารดูเป็นทางการ แก้ finding เรื่องสถานะระหว่างรอสร้าง PDF และป้องกัน edge case หัวเอกสารว่างด้วยการตรวจก่อน</p>
+  </div><div class="rec">
+    <h4>ปิดการขายและเลือกช่องทางรับเงิน — Confirmation bottom-sheet with large segmented payment selector</h4>
+    <div class="rec-field"><span class="rec-lbl">เลย์เอาต์</span><p>เปิดเป็น bottom sheet ทับหน้าเดิม บนสุดแสดงยอดที่ต้องรับตัวใหญ่ ถัดมาเป็น segmented control ขนาดใหญ่เต็มความกว้าง 'เงินสด | เงินโอน | แบ่งชำระ' เมื่อเลือกแบ่งชำระจึงเผยช่องกรอกจำนวนแต่ละช่องทางพร้อมยอดคงเหลือ ล่างสุดปุ่มยืนยันหลักเต็มความกว้าง</p></div>
+    <div class="rec-field"><span class="rec-lbl">แอ็กชันหลัก</span><p class="rec-cta">▸ ยืนยันการขาย ฿16,906</p></div>
+    <p class="chips"><span class="chip">bottom sheet</span><span class="chip">segmented control</span><span class="chip">amount summary</span><span class="chip">split-payment inputs</span><span class="chip">confirm button</span><span class="chip">snackbar with undo</span></p>
+    <div class="rec-field"><span class="rec-lbl">ตัวอย่างเนื้อหา</span><ul><li>ลูกค้าตกลงซื้อ - รับเงินอย่างไร?</li><li>ยอดที่ต้องรับ ฿16,906</li><li>ตัวเลือก: เงินสด · เงินโอน · แบ่งชำระ</li><li>แบ่งชำระ: เงินสด ฿6,906 + เงินโอน ฿10,000 (คงเหลือ ฿0)</li><li>บันทึกแล้ว: บันทึกการขายเป็นเงินโอนเรียบร้อย · แก้ช่องทาง</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">สถานะหน้าจอ</span><ul class="rec-states"><li><span class="rec-state st-default">ปกติ</span>แสดงยอดและตัวเลือกช่องทาง ปุ่มยืนยันถูกปิดจนกว่าจะเลือกช่องทาง</li><li><span class="rec-state st-error">ผิดพลาด</span>โหมดแบ่งชำระที่ยอดรวมไม่เท่ายอดบิล แสดงยอดคงเหลือเป็นสีเตือนและปิดปุ่มยืนยัน</li><li><span class="rec-state st-success">สำเร็จ</span>บันทึกสำเร็จ แสดง snackbar ยืนยันช่องทางที่บันทึกพร้อมปุ่ม 'แก้ช่องทาง' ให้กู้คืนได้ทันที</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">การเข้าถึง (a11y)</span><ul><li>segmented control แต่ละปุ่ม ≥44x44px มี label ข้อความ ไม่พึ่งสีบอกสถานะเลือก (WCAG 2.2 1.4.1, 2.5.5)</li><li>bottom sheet ย้ายโฟกัสเข้าเมื่อเปิดและคืนโฟกัสเมื่อปิด ไม่มี keyboard trap (WCAG 2.2 2.4.3)</li><li>ผลการบันทึกประกาศผ่าน aria-live โดยไม่ย้ายโฟกัสผู้ใช้</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">Responsive</span><p>มือถือ: bottom sheet ครึ่งจอ ปุ่มยืนยันเต็มความกว้างในระยะนิ้วโป้ง / เดสก์ท็อป: กลายเป็น modal dialog กลางจอ segmented control ยังคงขนาดใหญ่</p></div>
+    <p class="rec-why">เป็นหน้าจอที่รีวิวชี้ว่าเสี่ยงสูงสุด จึงบังคับเลือกช่องทาง + ยืนยันยอด + undo ตาม Nielsen #5 Error Prevention และ #3 User Control ปุ่มใหญ่แก้ finding WCAG 2.5.5/Fitts's Law และเปิดตัวเลือกแบ่งชำระในระดับเดียวกันแก้ finding Nielsen #7 ที่พบในการจำลอง</p>
+  </div><div class="rec">
+    <h4>สรุปยอดขายและปิดยอดสิ้นวัน — Summary report with filter chips, breakdown, and detail table</h4>
+    <div class="rec-field"><span class="rec-lbl">เลย์เอาต์</span><p>บนสุดเป็นตัวกรองช่วงเวลาแบบ chips (วันนี้ · 7 วัน · เดือนนี้ · กำหนดเอง) ถัดมาเป็นการ์ดยอดรวมและการ์ดคู่เงินสด/เงินโอนตัวใหญ่พร้อมกราฟสัดส่วน ล่างลงมาเป็นตารางรายการบิลที่กรองตามช่องทางได้ มุมบนมีปุ่ม 'ส่งออก'</p></div>
+    <div class="rec-field"><span class="rec-lbl">แอ็กชันหลัก</span><p class="rec-cta">▸ ส่งออกสรุปยอด</p></div>
+    <p class="chips"><span class="chip">filter chips</span><span class="chip">date range picker</span><span class="chip">dual breakdown cards</span><span class="chip">donut/bar breakdown chart</span><span class="chip">detail data table</span><span class="chip">export button</span></p>
+    <div class="rec-field"><span class="rec-lbl">ตัวอย่างเนื้อหา</span><ul><li>สรุปยอดขาย · วันนี้ 30 ก.ค. 2569</li><li>รวม ฿24,780 · 12 บิล</li><li>เงินสด ฿9,350 (38%) · เงินโอน ฿15,430 (62%)</li><li>QT-202607-0042 · หจก.รุ่งเรือง · ฿16,906 · เงินโอน · 14:20</li><li>empty: ไม่มีรายการขายในช่วงที่เลือก · ลองเปลี่ยนเป็น 'วันนี้'</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">สถานะหน้าจอ</span><ul class="rec-states"><li><span class="rec-state st-default">ปกติ</span>แสดงยอดรวม แยกเงินสด/เงินโอน กราฟสัดส่วน และตารางบิล กรองตามช่องทางและช่วงเวลาได้</li><li><span class="rec-state st-empty">ว่างเปล่า</span>ช่วงเวลาที่เลือกไม่มีข้อมูล แสดงข้อความและปุ่มลัดกลับไป 'วันนี้' หรือ '7 วันล่าสุด'</li><li><span class="rec-state st-loading">กำลังโหลด</span>แสดง skeleton ของการ์ดและตารางขณะรวมยอด</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">การเข้าถึง (a11y)</span><ul><li>ทุกยอดมี label ข้อความและคอนทราสต์ ≥4.5:1 กราฟแยกช่องทางด้วยรูปแบบ/ไอคอนไม่พึ่งสีอย่างเดียว (WCAG 2.2 1.4.1, 1.4.3)</li><li>ตารางบิลมีหัวคอลัมน์ที่สัมพันธ์กับเซลล์ (WCAG 2.2 1.3.1) และเลื่อนแนวนอนในกล่องของตัวเองบนมือถือ</li><li>filter chips เข้าถึงด้วยคีย์บอร์ดและมีสถานะเลือกที่ไม่พึ่งสี</li></ul></div>
+    <div class="rec-field"><span class="rec-lbl">Responsive</span><p>มือถือ: การ์ดเรียงแนวตั้ง ตารางบิลกลายเป็นรายการการ์ด เลื่อนแนวตั้ง ปุ่มส่งออกอยู่ในเมนู / เดสก์ท็อป: การ์ดและกราฟเรียงแนวนอน ตารางบิลเต็มความกว้าง ปุ่มส่งออกมุมขวาบน</p></div>
+    <p class="rec-why">เป็นหน้าจอปลายทางที่สำคัญที่สุดต่อคุณสมชายและคุณป้าอ้อย (Peak-End Rule) แยกเงินสด/เงินโอนชัดด้วยตัวเลขใหญ่และ label แก้ finding เรื่องคอนทราสต์/สี ตัวกรองและปุ่มส่งออกตอบ needs ของงานบัญชี และลิงก์ดูบิลช่วยไล่หาความผิดพลาดเมื่อยอดไม่ตรงลิ้นชัก</p>
+  </div></div>
+  </section>
+  <footer>
+    <div class="fbrand">UXPILOT · THINK BEFORE DESIGN</div>
+    <p>รายงานสร้างอัตโนมัติจาก UX Pipeline</p>
+  </footer>
+</div>
+
+<div class="modal" id="uiModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div class="m-ico">✨</div>
+      <div>
+        <h3>สร้าง UI ตัวอย่าง</h3>
+        <div class="m-sub" id="mSub">hi-fidelity mockup จาก wireframe</div>
+      </div>
+      <div class="view-toggle" id="viewToggle">
+        <button data-view="mobile" class="active">📱 Mobile</button>
+        <button data-view="desktop">🖥️ Desktop</button>
+      </div>
+      <button class="modal-close" data-close aria-label="ปิด">✕</button>
+    </div>
+    <div class="modal-nav" id="mNav"><button data-goto="1" data-name="แดชบอร์ดยอดขายวันนี้">1 · แดชบอร์ดยอดขายวันนี้</button><button data-goto="2" data-name="ฟอร์มสร้างใบเสนอราคา">2 · ฟอร์มสร้างใบเสนอราคา</button><button data-goto="3" data-name="ตัวอย่างและส่งออกใบเสนอราคา">3 · ตัวอย่างและส่งออกใบเสนอราคา</button><button data-goto="4" data-name="ปิดการขายและเลือกช่องทางรับเงิน">4 · ปิดการขายและเลือกช่องทางรับเงิน</button><button data-goto="5" data-name="สรุปยอดขายและปิดยอดสิ้นวัน">5 · สรุปยอดขายและปิดยอดสิ้นวัน</button></div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+<template id="hf-tpl-1"><div class="hf-stage">
+    <div class="hf-mobile"><div class="hf-phone">
+    <div class="hf-notch"></div>
+    <div class="hf-view">
+      <div class="hf-appbar2"><span class="hf-nav">‹</span><span class="hf-scr">แดชบอร์ดยอดขายวันนี้</span><span class="hf-idx">1/5</span></div>
+      <div class="hf-body">
+        <div class="hf-card3"><div class="hf-thumb" style="background:linear-gradient(135deg,#0f766e,#14b8a6)"></div><div class="hf-cbody"><div class="hf-eyebrow">summary card</div><div class="hf-ct">ยอดขายวันนี้ · 30 ก.ค. 2569</div><div class="hf-tagrow"><span class="hf-tag2">รายละเอียด</span></div></div></div>
+<div class="hf-btn">สร้างใบเสนอราคา</div>
+<div class="hf-block3"><div class="hf-eyebrow">bottom navigation bar</div><div class="hf-bt">รวมทั้งหมด ฿24,780 · 12 บิล</div></div>
+<div class="hf-block3"><div class="hf-eyebrow">date label</div><div class="hf-bt">เงินสด ฿9,350 · 7 บิล</div></div>
+        <div class="hf-statebar"><span class="hf-state st-default" title="แสดงยอดรวมและการ์ดเงินสด/เงินโอนของวันนี้พร้อมจำนวนบิล กดการ์ดเพื่อดูรายการแยกช่องทางได้">ปกติ</span><span class="hf-state st-empty" title="เช้าที่ยังไม่มีการขาย แสดงข้อความชวนสร้างใบเสนอราคาใบแรกและปุ่มหลัก แทนที่จะโชว์เลข 0 เฉย ๆ">ว่างเปล่า</span><span class="hf-state st-loading" title="แสดง skeleton รูปการ์ดขณะดึงยอดสรุป ไม่ค้างหน้าจอว่าง">กำลังโหลด</span></div>
+      </div>
+      <div class="hf-cap">ดูยอดขายรวมของวันนี้และกดปุ่ม 'สร้างใบเสนอราคา'</div>
+    </div>
+  </div></div>
+    <div class="hf-desktop"><div class="hf-window">
+    <div class="hf-winbar"><span class="hf-dots"><i></i><i></i><i></i></span><span class="hf-url">app.example.com/1</span></div>
+    <div class="hf-app">
+      <aside class="hf-side"><div class="hf-logo">UXPILOT</div><div class="hf-nav-i on">แดชบอร์ดยอดขายวันนี้</div><div class="hf-nav-i">ฟอร์มสร้างใบเสนอราคา</div><div class="hf-nav-i">ตัวอย่างและส่งออกใบเสนอราคา</div><div class="hf-nav-i">ปิดการขายและเลือกช่องทางรับเงิน</div><div class="hf-nav-i">สรุปยอดขายและปิดยอดสิ้นวัน</div></aside>
+      <div class="hf-main">
+        <div class="hf-topbar"><span class="hf-h">แดชบอร์ดยอดขายวันนี้</span><span class="hf-tsearch">🔍 ค้นหา…</span><span class="hf-ava"></span></div>
+        <div class="hf-content"><div class="hf-cell s1"><div class="hf-card3"><div class="hf-thumb" style="background:linear-gradient(135deg,#0f766e,#14b8a6)"></div><div class="hf-cbody"><div class="hf-eyebrow">summary card</div><div class="hf-ct">ยอดขายวันนี้ · 30 ก.ค. 2569</div><div class="hf-tagrow"><span class="hf-tag2">รายละเอียด</span></div></div></div></div>
+<div class="hf-cell s2"><div class="hf-btn">สร้างใบเสนอราคา</div></div>
+<div class="hf-cell s1"><div class="hf-block3"><div class="hf-eyebrow">bottom navigation bar</div><div class="hf-bt">รวมทั้งหมด ฿24,780 · 12 บิล</div></div></div>
+<div class="hf-cell s1"><div class="hf-block3"><div class="hf-eyebrow">date label</div><div class="hf-bt">เงินสด ฿9,350 · 7 บิล</div></div></div></div>
+        <div class="hf-statebar"><span class="hf-state st-default" title="แสดงยอดรวมและการ์ดเงินสด/เงินโอนของวันนี้พร้อมจำนวนบิล กดการ์ดเพื่อดูรายการแยกช่องทางได้">ปกติ</span><span class="hf-state st-empty" title="เช้าที่ยังไม่มีการขาย แสดงข้อความชวนสร้างใบเสนอราคาใบแรกและปุ่มหลัก แทนที่จะโชว์เลข 0 เฉย ๆ">ว่างเปล่า</span><span class="hf-state st-loading" title="แสดง skeleton รูปการ์ดขณะดึงยอดสรุป ไม่ค้างหน้าจอว่าง">กำลังโหลด</span></div>
+      </div>
+    </div>
+  </div></div>
+  </div></template>
+<template id="hf-tpl-2"><div class="hf-stage">
+    <div class="hf-mobile"><div class="hf-phone">
+    <div class="hf-notch"></div>
+    <div class="hf-view">
+      <div class="hf-appbar2"><span class="hf-nav">‹</span><span class="hf-scr">ฟอร์มสร้างใบเสนอราคา</span><span class="hf-idx">2/5</span></div>
+      <div class="hf-body">
+        <div class="hf-fieldw"><span class="hf-flab">customer picker</span><span class="hf-fval">ลูกค้า: หจก. รับเหมาก่อสร้างรุ่งเรือง (คุณวิชัย) <span class="hf-chev">▾</span></span></div>
+<div class="hf-list"><div class="hf-list-h">line-item table</div><div class="hf-li"><div class="hf-av"></div><div class="hf-ll"><div class="hf-rt">เลขที่ QT-202607-0042</div><div class="hf-rs">ออก 30 ก.ค. 2569 · หมดอายุ 29 ส.ค. 2569</div></div><span class="hf-chev">›</span></div><div class="hf-li"><div class="hf-av"></div><div class="hf-ll"><div class="hf-rt">ปูนซีเมนต์ถุง 50 กก. × 40 ถุง × ฿165 = ฿6,600</div></div><span class="hf-chev">›</span></div><div class="hf-li"><div class="hf-av"></div><div class="hf-ll"><div class="hf-rt">เหล็กเส้น RB6 × 100 เส้น × ฿92 = ฿9,200</div></div><span class="hf-chev">›</span></div></div>
+<div class="hf-steprow"><span class="hf-flab">quantity stepper</span><div class="hf-stepper2"><span class="hf-sbtn">−</span><span class="hf-sval">1</span><span class="hf-sbtn">+</span></div></div>
+<div class="hf-search"><span class="hf-ic">🔍</span><span class="hf-ph">autocomplete input</span></div>
+<div class="hf-block3"><div class="hf-eyebrow">running total panel</div><div class="hf-bt">ยอดก่อนภาษี ฿15,800 · VAT 7% ฿1,106 · ยอดสุทธิ ฿16,906</div></div>
+<div class="hf-btn">บันทึกและดูตัวอย่าง</div>
+        <div class="hf-statebar"><span class="hf-state st-default" title="ตารางมีอย่างน้อยหนึ่งบรรทัดว่างให้เริ่มพิมพ์ แถบยอดรวมอัปเดตทุกครั้งที่แก้จำนวนหรือราคา">ปกติ</span><span class="hf-state st-empty" title="ยังไม่มีบรรทัดรายการ ปุ่ม 'บันทึก' ถูกปิดพร้อมข้อความชี้ว่าต้องเพิ่มอย่างน้อยหนึ่งรายการ">ว่างเปล่า</span><span class="hf-state st-error" title="inline error ใต้ช่องที่ผิด เช่น ส่วนลดมากกว่ายอดรวม หรือยังไม่เลือกลูกค้า พร้อมชี้ช่องที่ต้องแก้">ผิดพลาด</span></div>
+      </div>
+      <div class="hf-cap">เลือกลูกค้า เพิ่มรายการสินค้าหลายบรรทัด ระบุจำนวนและราคา/ส่วนลด</div>
+    </div>
+  </div></div>
+    <div class="hf-desktop"><div class="hf-window">
+    <div class="hf-winbar"><span class="hf-dots"><i></i><i></i><i></i></span><span class="hf-url">app.example.com/2</span></div>
+    <div class="hf-app">
+      <aside class="hf-side"><div class="hf-logo">UXPILOT</div><div class="hf-nav-i">แดชบอร์ดยอดขายวันนี้</div><div class="hf-nav-i on">ฟอร์มสร้างใบเสนอราคา</div><div class="hf-nav-i">ตัวอย่างและส่งออกใบเสนอราคา</div><div class="hf-nav-i">ปิดการขายและเลือกช่องทางรับเงิน</div><div class="hf-nav-i">สรุปยอดขายและปิดยอดสิ้นวัน</div></aside>
+      <div class="hf-main">
+        <div class="hf-topbar"><span class="hf-h">ฟอร์มสร้างใบเสนอราคา</span><span class="hf-tsearch">🔍 ค้นหา…</span><span class="hf-ava"></span></div>
+        <div class="hf-content"><div class="hf-cell s2"><div class="hf-fieldw"><span class="hf-flab">customer picker</span><span class="hf-fval">ลูกค้า: หจก. รับเหมาก่อสร้างรุ่งเรือง (คุณวิชัย) <span class="hf-chev">▾</span></span></div></div>
+<div class="hf-cell s1"><div class="hf-list"><div class="hf-list-h">line-item table</div><div class="hf-li"><div class="hf-av"></div><div class="hf-ll"><div class="hf-rt">เลขที่ QT-202607-0042</div><div class="hf-rs">ออก 30 ก.ค. 2569 · หมดอายุ 29 ส.ค. 2569</div></div><span class="hf-chev">›</span></div><div class="hf-li"><div class="hf-av"></div><div class="hf-ll"><div class="hf-rt">ปูนซีเมนต์ถุง 50 กก. × 40 ถุง × ฿165 = ฿6,600</div></div><span class="hf-chev">›</span></div><div class="hf-li"><div class="hf-av"></div><div class="hf-ll"><div class="hf-rt">เหล็กเส้น RB6 × 100 เส้น × ฿92 = ฿9,200</div></div><span class="hf-chev">›</span></div></div></div>
+<div class="hf-cell s2"><div class="hf-steprow"><span class="hf-flab">quantity stepper</span><div class="hf-stepper2"><span class="hf-sbtn">−</span><span class="hf-sval">1</span><span class="hf-sbtn">+</span></div></div></div>
+<div class="hf-cell s2"><div class="hf-search"><span class="hf-ic">🔍</span><span class="hf-ph">autocomplete input</span></div></div>
+<div class="hf-cell s1"><div class="hf-block3"><div class="hf-eyebrow">running total panel</div><div class="hf-bt">ยอดก่อนภาษี ฿15,800 · VAT 7% ฿1,106 · ยอดสุทธิ ฿16,906</div></div></div>
+<div class="hf-cell s2"><div class="hf-btn">บันทึกและดูตัวอย่าง</div></div></div>
+        <div class="hf-statebar"><span class="hf-state st-default" title="ตารางมีอย่างน้อยหนึ่งบรรทัดว่างให้เริ่มพิมพ์ แถบยอดรวมอัปเดตทุกครั้งที่แก้จำนวนหรือราคา">ปกติ</span><span class="hf-state st-empty" title="ยังไม่มีบรรทัดรายการ ปุ่ม 'บันทึก' ถูกปิดพร้อมข้อความชี้ว่าต้องเพิ่มอย่างน้อยหนึ่งรายการ">ว่างเปล่า</span><span class="hf-state st-error" title="inline error ใต้ช่องที่ผิด เช่น ส่วนลดมากกว่ายอดรวม หรือยังไม่เลือกลูกค้า พร้อมชี้ช่องที่ต้องแก้">ผิดพลาด</span></div>
+      </div>
+    </div>
+  </div></div>
+  </div></template>
+<template id="hf-tpl-3"><div class="hf-stage">
+    <div class="hf-mobile"><div class="hf-phone">
+    <div class="hf-notch"></div>
+    <div class="hf-view">
+      <div class="hf-appbar2"><span class="hf-nav">‹</span><span class="hf-scr">ตัวอย่างและส่งออกใบเสนอราคา</span><span class="hf-idx">3/5</span></div>
+      <div class="hf-body">
+        <div class="hf-block3"><div class="hf-eyebrow">document preview</div><div class="hf-bt">บริษัท มุก คอนสตรัคชั่น จำกัด</div></div>
+<div class="hf-btn">ส่งออก PDF</div>
+<div class="hf-btn">secondary button</div>
+<div class="hf-block3"><div class="hf-eyebrow">share sheet</div><div class="hf-bt">123 ถ.สุขุมวิท เขตวัฒนา กทม. 10110 · เลขผู้เสียภาษี 0105561000000</div></div>
+        <div class="hf-statebar"><span class="hf-state st-default" title="แสดงตัวอย่างเอกสารครบพร้อมหัวบริษัท ผู้ใช้ตรวจแล้วกดส่งออกหรือแชร์ได้">ปกติ</span><span class="hf-state st-loading" title="แสดงสถานะ 'กำลังสร้างไฟล์ PDF...' และปิดปุ่มส่งออกกัน double submit">กำลังโหลด</span><span class="hf-state st-error" title="สร้าง PDF ไม่สำเร็จ แสดงข้อความสาเหตุแบบเข้าใจง่ายพร้อมปุ่ม 'ลองใหม่' โดยคงข้อมูลเอกสารไว้ครบ">ผิดพลาด</span></div>
+      </div>
+      <div class="hf-cap">ตรวจตัวอย่างเอกสารที่มีชื่อบริษัทและยอดรวม แล้วกดส่งออก PDF หรือแชร์ให้ลูกค้า</div>
+    </div>
+  </div></div>
+    <div class="hf-desktop"><div class="hf-window">
+    <div class="hf-winbar"><span class="hf-dots"><i></i><i></i><i></i></span><span class="hf-url">app.example.com/3</span></div>
+    <div class="hf-app">
+      <aside class="hf-side"><div class="hf-logo">UXPILOT</div><div class="hf-nav-i">แดชบอร์ดยอดขายวันนี้</div><div class="hf-nav-i">ฟอร์มสร้างใบเสนอราคา</div><div class="hf-nav-i on">ตัวอย่างและส่งออกใบเสนอราคา</div><div class="hf-nav-i">ปิดการขายและเลือกช่องทางรับเงิน</div><div class="hf-nav-i">สรุปยอดขายและปิดยอดสิ้นวัน</div></aside>
+      <div class="hf-main">
+        <div class="hf-topbar"><span class="hf-h">ตัวอย่างและส่งออกใบเสนอราคา</span><span class="hf-tsearch">🔍 ค้นหา…</span><span class="hf-ava"></span></div>
+        <div class="hf-content"><div class="hf-cell s1"><div class="hf-block3"><div class="hf-eyebrow">document preview</div><div class="hf-bt">บริษัท มุก คอนสตรัคชั่น จำกัด</div></div></div>
+<div class="hf-cell s2"><div class="hf-btn">ส่งออก PDF</div></div>
+<div class="hf-cell s2"><div class="hf-btn">secondary button</div></div>
+<div class="hf-cell s1"><div class="hf-block3"><div class="hf-eyebrow">share sheet</div><div class="hf-bt">123 ถ.สุขุมวิท เขตวัฒนา กทม. 10110 · เลขผู้เสียภาษี 0105561000000</div></div></div></div>
+        <div class="hf-statebar"><span class="hf-state st-default" title="แสดงตัวอย่างเอกสารครบพร้อมหัวบริษัท ผู้ใช้ตรวจแล้วกดส่งออกหรือแชร์ได้">ปกติ</span><span class="hf-state st-loading" title="แสดงสถานะ 'กำลังสร้างไฟล์ PDF...' และปิดปุ่มส่งออกกัน double submit">กำลังโหลด</span><span class="hf-state st-error" title="สร้าง PDF ไม่สำเร็จ แสดงข้อความสาเหตุแบบเข้าใจง่ายพร้อมปุ่ม 'ลองใหม่' โดยคงข้อมูลเอกสารไว้ครบ">ผิดพลาด</span></div>
+      </div>
+    </div>
+  </div></div>
+  </div></template>
+<template id="hf-tpl-4"><div class="hf-stage">
+    <div class="hf-mobile"><div class="hf-phone">
+    <div class="hf-notch"></div>
+    <div class="hf-view">
+      <div class="hf-appbar2"><span class="hf-nav">‹</span><span class="hf-scr">ปิดการขายและเลือกช่องทางรับเงิน</span><span class="hf-idx">4/5</span></div>
+      <div class="hf-body">
+        <div class="hf-fieldw"><span class="hf-flab">payment channel selector</span><span class="hf-fval">ลูกค้าตกลงซื้อ - รับเงินอย่างไร? <span class="hf-chev">▾</span></span></div>
+<div class="hf-block3"><div class="hf-eyebrow">segmented control</div><div class="hf-bt">ยอดที่ต้องรับ ฿16,906</div></div>
+<div class="hf-card3"><div class="hf-thumb" style="background:linear-gradient(135deg,#0d9488,#0f766e)"></div><div class="hf-cbody"><div class="hf-eyebrow">amount summary</div><div class="hf-ct">ตัวเลือก: เงินสด · เงินโอน · แบ่งชำระ</div><div class="hf-tagrow"><span class="hf-tag2">รายละเอียด</span></div></div></div>
+<div class="hf-btn">ยืนยันการขาย ฿16,906</div>
+<div class="hf-status2"><span class="hf-chk">✓</span><span>แบ่งชำระ: เงินสด ฿6,906 + เงินโอน ฿10,000 (คงเหลือ ฿0)</span></div>
+        <div class="hf-statebar"><span class="hf-state st-default" title="แสดงยอดและตัวเลือกช่องทาง ปุ่มยืนยันถูกปิดจนกว่าจะเลือกช่องทาง">ปกติ</span><span class="hf-state st-error" title="โหมดแบ่งชำระที่ยอดรวมไม่เท่ายอดบิล แสดงยอดคงเหลือเป็นสีเตือนและปิดปุ่มยืนยัน">ผิดพลาด</span><span class="hf-state st-success" title="บันทึกสำเร็จ แสดง snackbar ยืนยันช่องทางที่บันทึกพร้อมปุ่ม 'แก้ช่องทาง' ให้กู้คืนได้ทันที">สำเร็จ</span></div>
+      </div>
+      <div class="hf-cap">เมื่อลูกค้าตกลง กด 'บันทึกเป็นการขาย' แล้วเลือกช่องทางรับเงินเป็นเงินสดหรือเงินโอน</div>
+    </div>
+  </div></div>
+    <div class="hf-desktop"><div class="hf-window">
+    <div class="hf-winbar"><span class="hf-dots"><i></i><i></i><i></i></span><span class="hf-url">app.example.com/4</span></div>
+    <div class="hf-app">
+      <aside class="hf-side"><div class="hf-logo">UXPILOT</div><div class="hf-nav-i">แดชบอร์ดยอดขายวันนี้</div><div class="hf-nav-i">ฟอร์มสร้างใบเสนอราคา</div><div class="hf-nav-i">ตัวอย่างและส่งออกใบเสนอราคา</div><div class="hf-nav-i on">ปิดการขายและเลือกช่องทางรับเงิน</div><div class="hf-nav-i">สรุปยอดขายและปิดยอดสิ้นวัน</div></aside>
+      <div class="hf-main">
+        <div class="hf-topbar"><span class="hf-h">ปิดการขายและเลือกช่องทางรับเงิน</span><span class="hf-tsearch">🔍 ค้นหา…</span><span class="hf-ava"></span></div>
+        <div class="hf-content"><div class="hf-cell s2"><div class="hf-fieldw"><span class="hf-flab">payment channel selector</span><span class="hf-fval">ลูกค้าตกลงซื้อ - รับเงินอย่างไร? <span class="hf-chev">▾</span></span></div></div>
+<div class="hf-cell s1"><div class="hf-block3"><div class="hf-eyebrow">segmented control</div><div class="hf-bt">ยอดที่ต้องรับ ฿16,906</div></div></div>
+<div class="hf-cell s1"><div class="hf-card3"><div class="hf-thumb" style="background:linear-gradient(135deg,#0d9488,#0f766e)"></div><div class="hf-cbody"><div class="hf-eyebrow">amount summary</div><div class="hf-ct">ตัวเลือก: เงินสด · เงินโอน · แบ่งชำระ</div><div class="hf-tagrow"><span class="hf-tag2">รายละเอียด</span></div></div></div></div>
+<div class="hf-cell s2"><div class="hf-btn">ยืนยันการขาย ฿16,906</div></div>
+<div class="hf-cell s2"><div class="hf-status2"><span class="hf-chk">✓</span><span>แบ่งชำระ: เงินสด ฿6,906 + เงินโอน ฿10,000 (คงเหลือ ฿0)</span></div></div></div>
+        <div class="hf-statebar"><span class="hf-state st-default" title="แสดงยอดและตัวเลือกช่องทาง ปุ่มยืนยันถูกปิดจนกว่าจะเลือกช่องทาง">ปกติ</span><span class="hf-state st-error" title="โหมดแบ่งชำระที่ยอดรวมไม่เท่ายอดบิล แสดงยอดคงเหลือเป็นสีเตือนและปิดปุ่มยืนยัน">ผิดพลาด</span><span class="hf-state st-success" title="บันทึกสำเร็จ แสดง snackbar ยืนยันช่องทางที่บันทึกพร้อมปุ่ม 'แก้ช่องทาง' ให้กู้คืนได้ทันที">สำเร็จ</span></div>
+      </div>
+    </div>
+  </div></div>
+  </div></template>
+<template id="hf-tpl-5"><div class="hf-stage">
+    <div class="hf-mobile"><div class="hf-phone">
+    <div class="hf-notch"></div>
+    <div class="hf-view">
+      <div class="hf-appbar2"><span class="hf-nav">‹</span><span class="hf-scr">สรุปยอดขายและปิดยอดสิ้นวัน</span><span class="hf-idx">5/5</span></div>
+      <div class="hf-body">
+        <div class="hf-card3"><div class="hf-thumb" style="background:linear-gradient(135deg,#0369a1,#0891b2)"></div><div class="hf-cbody"><div class="hf-eyebrow">summary card</div><div class="hf-ct">สรุปยอดขาย · วันนี้ 30 ก.ค. 2569</div><div class="hf-tagrow"><span class="hf-tag2">รายละเอียด</span></div></div></div>
+<div class="hf-block3"><div class="hf-eyebrow">breakdown chart</div><div class="hf-bt">รวม ฿24,780 · 12 บิล</div></div>
+<div class="hf-list"><div class="hf-list-h">data table</div><div class="hf-li"><div class="hf-av"></div><div class="hf-ll"><div class="hf-rt">เงินสด ฿9,350 (38%)</div><div class="hf-rs">เงินโอน ฿15,430 (62%)</div></div><span class="hf-chev">›</span></div><div class="hf-li"><div class="hf-av"></div><div class="hf-ll"><div class="hf-rt">QT-202607-0042</div><div class="hf-rs">หจก.รุ่งเรือง · ฿16,906 · เงินโอน · 14:20</div></div><span class="hf-chev">›</span></div><div class="hf-li"><div class="hf-av"></div><div class="hf-ll"><div class="hf-rt">empty: ไม่มีรายการขายในช่วงที่เลือก</div><div class="hf-rs">ลองเปลี่ยนเป็น 'วันนี้'</div></div><span class="hf-chev">›</span></div></div>
+<div class="hf-filter"><span class="hf-eyebrow">date range filter</span><div class="hf-fchips"><span class="hf-fc on">ทั้งหมด</span><span class="hf-fc">ยอดนิยม</span><span class="hf-fc">ล่าสุด</span></div></div>
+<div class="hf-btn">ส่งออกสรุปยอด</div>
+        <div class="hf-statebar"><span class="hf-state st-default" title="แสดงยอดรวม แยกเงินสด/เงินโอน กราฟสัดส่วน และตารางบิล กรองตามช่องทางและช่วงเวลาได้">ปกติ</span><span class="hf-state st-empty" title="ช่วงเวลาที่เลือกไม่มีข้อมูล แสดงข้อความและปุ่มลัดกลับไป 'วันนี้' หรือ '7 วันล่าสุด'">ว่างเปล่า</span><span class="hf-state st-loading" title="แสดง skeleton ของการ์ดและตารางขณะรวมยอด">กำลังโหลด</span></div>
+      </div>
+      <div class="hf-cap">ตอนปิดร้านเปิดหน้าสรุป ดูยอดเงินสด/เงินโอน และเทียบกับเงินในลิ้นชัก</div>
+    </div>
+  </div></div>
+    <div class="hf-desktop"><div class="hf-window">
+    <div class="hf-winbar"><span class="hf-dots"><i></i><i></i><i></i></span><span class="hf-url">app.example.com/5</span></div>
+    <div class="hf-app">
+      <aside class="hf-side"><div class="hf-logo">UXPILOT</div><div class="hf-nav-i">แดชบอร์ดยอดขายวันนี้</div><div class="hf-nav-i">ฟอร์มสร้างใบเสนอราคา</div><div class="hf-nav-i">ตัวอย่างและส่งออกใบเสนอราคา</div><div class="hf-nav-i">ปิดการขายและเลือกช่องทางรับเงิน</div><div class="hf-nav-i on">สรุปยอดขายและปิดยอดสิ้นวัน</div></aside>
+      <div class="hf-main">
+        <div class="hf-topbar"><span class="hf-h">สรุปยอดขายและปิดยอดสิ้นวัน</span><span class="hf-tsearch">🔍 ค้นหา…</span><span class="hf-ava"></span></div>
+        <div class="hf-content"><div class="hf-cell s1"><div class="hf-card3"><div class="hf-thumb" style="background:linear-gradient(135deg,#0369a1,#0891b2)"></div><div class="hf-cbody"><div class="hf-eyebrow">summary card</div><div class="hf-ct">สรุปยอดขาย · วันนี้ 30 ก.ค. 2569</div><div class="hf-tagrow"><span class="hf-tag2">รายละเอียด</span></div></div></div></div>
+<div class="hf-cell s1"><div class="hf-block3"><div class="hf-eyebrow">breakdown chart</div><div class="hf-bt">รวม ฿24,780 · 12 บิล</div></div></div>
+<div class="hf-cell s1"><div class="hf-list"><div class="hf-list-h">data table</div><div class="hf-li"><div class="hf-av"></div><div class="hf-ll"><div class="hf-rt">เงินสด ฿9,350 (38%)</div><div class="hf-rs">เงินโอน ฿15,430 (62%)</div></div><span class="hf-chev">›</span></div><div class="hf-li"><div class="hf-av"></div><div class="hf-ll"><div class="hf-rt">QT-202607-0042</div><div class="hf-rs">หจก.รุ่งเรือง · ฿16,906 · เงินโอน · 14:20</div></div><span class="hf-chev">›</span></div><div class="hf-li"><div class="hf-av"></div><div class="hf-ll"><div class="hf-rt">empty: ไม่มีรายการขายในช่วงที่เลือก</div><div class="hf-rs">ลองเปลี่ยนเป็น 'วันนี้'</div></div><span class="hf-chev">›</span></div></div></div>
+<div class="hf-cell s1"><div class="hf-filter"><span class="hf-eyebrow">date range filter</span><div class="hf-fchips"><span class="hf-fc on">ทั้งหมด</span><span class="hf-fc">ยอดนิยม</span><span class="hf-fc">ล่าสุด</span></div></div></div>
+<div class="hf-cell s2"><div class="hf-btn">ส่งออกสรุปยอด</div></div></div>
+        <div class="hf-statebar"><span class="hf-state st-default" title="แสดงยอดรวม แยกเงินสด/เงินโอน กราฟสัดส่วน และตารางบิล กรองตามช่องทางและช่วงเวลาได้">ปกติ</span><span class="hf-state st-empty" title="ช่วงเวลาที่เลือกไม่มีข้อมูล แสดงข้อความและปุ่มลัดกลับไป 'วันนี้' หรือ '7 วันล่าสุด'">ว่างเปล่า</span><span class="hf-state st-loading" title="แสดง skeleton ของการ์ดและตารางขณะรวมยอด">กำลังโหลด</span></div>
+      </div>
+    </div>
+  </div></div>
+  </div></template>
+<script>
+(function(){
+  var btn=document.getElementById('themeBtn');
+  var root=document.documentElement;
+  function cur(){return root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}
+  if(btn)btn.addEventListener('click',function(){
+    var next=cur()==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    btn.textContent=next==='dark'?'☀️':'🌙';
+  });
+})();
+(function(){
+  var modal=document.getElementById('uiModal');
+  if(!modal)return;
+  var body=document.getElementById('mBody');
+  var sub=document.getElementById('mSub');
+  var navBtns=modal.querySelectorAll('#mNav [data-goto]');
+  var toggle=document.getElementById('viewToggle');
+  var view='mobile';
+  var steps=['🔎 วิเคราะห์ element จาก wireframe…','🎨 เลือกเลย์เอาต์และสีตามระบบดีไซน์…','🧩 ประกอบ component และเนื้อหาตัวอย่าง…','✨ เรนเดอร์หน้าจอ hi-fidelity…'];
+  var timers=[];
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+  function applyView(){body.classList.toggle('view-desktop',view==='desktop');}
+  function open(){modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+  function close(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';clearTimers();}
+  if(toggle)toggle.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){
+      view=b.getAttribute('data-view');
+      toggle.querySelectorAll('button').forEach(function(x){x.classList.toggle('active',x===b);});
+      applyView();
+    });
+  });
+  function render(n){
+    n=String(n);
+    var b=modal.querySelector('#mNav [data-goto="'+n+'"]');
+    sub.textContent='หน้าจอ '+n+(b?' · '+b.getAttribute('data-name'):'');
+    navBtns.forEach(function(x){x.classList.toggle('active',x.getAttribute('data-goto')===n);});
+    applyView();
+    clearTimers();
+    body.innerHTML='<div class="gen-loading"><div class="gen-spinner"></div><div class="g-title">กำลังสร้าง UI…</div><div class="gen-steps" id="genSteps"></div></div>';
+    var el=document.getElementById('genSteps');var shown=[];
+    steps.forEach(function(s,i){
+      timers.push(setTimeout(function(){
+        shown.push('<div class="'+(i<steps.length-1?'done':'')+'">'+(i<steps.length-1?'✓ ':'')+s+'</div>');
+        if(el)el.innerHTML=shown.slice(-3).join('');
+      },300+i*340));
+    });
+    timers.push(setTimeout(function(){
+      var tpl=document.getElementById('hf-tpl-'+n);
+      if(tpl){body.innerHTML='';body.appendChild(tpl.content.cloneNode(true));}
+    },300+steps.length*340+220));
+  }
+  document.querySelectorAll('[data-screen]').forEach(function(b){
+    b.addEventListener('click',function(){open();render(b.getAttribute('data-screen'));});
+  });
+  navBtns.forEach(function(b){b.addEventListener('click',function(){render(b.getAttribute('data-goto'));});});
+  modal.querySelectorAll('[data-close]').forEach(function(x){x.addEventListener('click',close);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))close();});
+})();</script>
+</body>
+</html>

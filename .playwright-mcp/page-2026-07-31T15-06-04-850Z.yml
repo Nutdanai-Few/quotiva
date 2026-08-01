@@ -1,0 +1,67 @@
+- generic [ref=e16]:
+  - banner [ref=e17]:
+    - generic [ref=e18]:
+      - generic [ref=e19]:
+        - generic [ref=e20]: Q
+        - text: Quotiva
+      - navigation [ref=e21]:
+        - link "📊 แดชบอร์ด" [ref=e22] [cursor=pointer]:
+          - /url: "#/"
+          - generic [ref=e23]: 📊
+          - generic [ref=e24]: แดชบอร์ด
+        - link "📄 ใบเสนอราคา" [ref=e25] [cursor=pointer]:
+          - /url: "#/quotations"
+          - generic [ref=e26]: 📄
+          - generic [ref=e27]: ใบเสนอราคา
+        - link "💰 สรุปยอดขาย" [ref=e28] [cursor=pointer]:
+          - /url: "#/reports"
+          - generic [ref=e29]: 💰
+          - generic [ref=e30]: สรุปยอดขาย
+        - button "🗂️ ข้อมูลหลัก ▾" [ref=e32] [cursor=pointer]:
+          - generic [ref=e33]: 🗂️
+          - generic [ref=e34]: ข้อมูลหลัก
+          - generic [ref=e35]: ▾
+      - 'generic "ไฟล์ข้อมูล: (เก็บในเบราว์เซอร์)" [ref=e36]': พร้อม
+      - button "สลับโหมดสว่าง/มืด" [ref=e38] [cursor=pointer]: ☾
+      - button "สำรองข้อมูล" [ref=e39] [cursor=pointer]: ⬇
+      - button "นำเข้าข้อมูล" [ref=e40] [cursor=pointer]: ⬆
+  - main [ref=e41]:
+    - generic [ref=e42]:
+      - generic [ref=e43]:
+        - heading "สวัสดีตอนเย็น 👋" [level=1] [ref=e44]
+        - paragraph [ref=e45]: วันนี้ 31 กรกฎาคม 2569 · ขายไปแล้ว 0 บิล
+      - link "+ สร้างใบเสนอราคา" [ref=e46] [cursor=pointer]:
+        - /url: "#/quotations/new"
+    - generic [ref=e47]:
+      - generic [ref=e48]:
+        - generic [ref=e49]: ยอดขายรวมวันนี้
+        - generic [ref=e50]: "0.00"
+        - generic [ref=e51]: บาท · 0 บิล
+      - generic [ref=e52]:
+        - generic [ref=e53]:
+          - generic [ref=e54]: ฿
+          - text: เงินสด
+        - generic [ref=e55]: "0.00"
+        - generic [ref=e57]: คิดเป็น 0% ของยอดวันนี้
+      - generic [ref=e58]:
+        - generic [ref=e59]:
+          - generic [ref=e60]: ⇄
+          - text: เงินโอน
+        - generic [ref=e61]: "0.00"
+        - generic [ref=e63]: คิดเป็น 0% ของยอดวันนี้
+    - generic [ref=e64]:
+      - generic [ref=e65]:
+        - heading "สัดส่วนช่องทางรับเงิน" [level=3] [ref=e66]
+        - generic [ref=e67]:
+          - generic [ref=e70]:
+            - generic [ref=e71]: 0 บิล
+            - generic [ref=e72]: "0"
+          - generic [ref=e73]:
+            - generic [ref=e74]: เงินสด 0%
+            - generic [ref=e76]: เงินโอน 0%
+      - generic [ref=e78]:
+        - generic [ref=e79]:
+          - heading "บิลวันนี้" [level=3] [ref=e80]
+          - link "ดูทั้งหมด" [ref=e81] [cursor=pointer]:
+            - /url: "#/reports"
+        - generic [ref=e82]: 📭 วันนี้ยังไม่มีรายการขาย — เริ่มด้วยการสร้างใบเสนอราคา

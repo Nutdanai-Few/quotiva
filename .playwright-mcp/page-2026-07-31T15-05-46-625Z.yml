@@ -1,0 +1,9 @@
+- generic [ref=e3]:
+  - button "สลับโหมดสว่าง/มืด" [active] [ref=e4] [cursor=pointer]: ☾
+  - generic [ref=e5]: Quotiva
+  - paragraph [ref=e6]: ระบบใบเสนอราคาและบันทึกยอดขาย — ข้อมูลเก็บเป็นไฟล์บนเครื่องคุณเอง
+  - generic [ref=e7]:
+    - heading "เริ่มต้นใช้งาน" [level=2] [ref=e8]
+    - paragraph [ref=e9]: เบราว์เซอร์นี้ไม่รองรับการเซฟไฟล์ลงดิสก์ (แนะนำ Chrome หรือ Edge) — จะเก็บข้อมูลไว้ในเบราว์เซอร์แทน อย่าลืมกด “สำรอง (Export)” เป็นระยะ
+    - button "เริ่มใช้งาน (เก็บในเบราว์เซอร์)" [ref=e15] [cursor=pointer]
+    - paragraph [ref=e14]: handle.queryPermission is not a function
